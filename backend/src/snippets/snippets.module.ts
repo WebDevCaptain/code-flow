@@ -7,6 +7,7 @@ import {
   ExecutionResult,
   ExecutionResultSchema,
 } from './schemas/execution-result.schema';
+import { ExecutionService } from 'src/execution/execution.service';
 
 @Module({
   imports: [
@@ -19,6 +20,6 @@ import {
     ]),
   ],
   controllers: [SnippetsController],
-  providers: [SnippetsService],
+  providers: [SnippetsService, ExecutionService],
 })
 export class SnippetsModule {}

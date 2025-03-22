@@ -5,6 +5,9 @@ export type ExecutionResultDocument = ExecutionResult & Document;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false } })
 export class ExecutionResult {
+  // @Prop({ type: Types.ObjectId, auto: true })
+  // _id: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: 'Snippet', required: true, unique: true })
   snippetId: Types.ObjectId;
 
