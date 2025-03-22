@@ -1,4 +1,5 @@
 push.sh
+secrets.env
 **/node_modules/
 **/dist/
 **/logs/
