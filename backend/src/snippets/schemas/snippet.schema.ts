@@ -5,9 +5,6 @@ export type SnippetDocument = Snippet & Document;
 
 @Schema({ timestamps: true })
 export class Snippet {
-  // @Prop({ type: Types.ObjectId, auto: true })
-  // _id: Types.ObjectId;
-
   @Prop({ required: true })
   title: string;
 

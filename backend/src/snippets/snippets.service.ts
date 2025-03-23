@@ -54,7 +54,7 @@ export class SnippetsService {
     if (!deletedSnippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
-    // Also remove the execution result if it exists
+    // Also remove the execution result if it exists (TODO: refactor to use transactions or delete hook on snippet model)
     await this.executionResultModel
       .findOneAndDelete({ snippetId: deletedSnippet._id })
       .exec();
