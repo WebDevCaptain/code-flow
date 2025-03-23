@@ -6,6 +6,7 @@ import {
   Param,
   Put,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SnippetsService } from './snippets.service';
@@ -13,8 +14,10 @@ import { CreateSnippetDto } from './dto/create-snippet.dto';
 import { UpdateSnippetDto } from './dto/update-snippet.dto';
 import { Snippet } from './schemas/snippet.schema';
 import { ExecutionResult } from './schemas/execution-result.schema';
+import { AuthGuard } from '@nestjs/passport';
 
 @ApiTags('snippets')
+@UseGuards(AuthGuard('jwt'))
 @Controller('snippets')
 export class SnippetsController {
   constructor(private readonly snippetsService: SnippetsService) {}

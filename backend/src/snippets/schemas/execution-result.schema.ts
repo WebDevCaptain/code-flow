@@ -3,7 +3,7 @@ import { Document, Types } from 'mongoose';
 
 export type ExecutionResultDocument = ExecutionResult & Document;
 
-@Schema({ timestamps: { createdAt: true, updatedAt: false } })
+@Schema({ timestamps: true })
 export class ExecutionResult {
   @Prop({ type: Types.ObjectId, ref: 'Snippet', required: true, unique: true })
   snippetId: Types.ObjectId;
