@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export type SnippetDocument = Snippet & Document;
 
@@ -13,6 +13,10 @@ export class Snippet {
 
   @Prop({ required: true })
   language: string; // e.g 'python' or 'javascript'
+
+  // Only these users can join a collaborative session for this snippet
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
+  collaborators: Types.ObjectId[];
 }
 
 export const SnippetSchema = SchemaFactory.createForClass(Snippet);
