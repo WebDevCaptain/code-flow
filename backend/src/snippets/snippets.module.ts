@@ -21,5 +21,6 @@ import { ExecutionService } from 'src/execution/execution.service';
   ],
   controllers: [SnippetsController],
   providers: [SnippetsService, ExecutionService],
+  exports: [SnippetsService],
 })
 export class SnippetsModule {}

@@ -18,4 +18,7 @@ export class User {
   role: string; // e.g - admin, editor, read-only
 }
 
+// // Extend _id to User type
+// export type UserWithId = User & { _id: Types.ObjectId };
+
 export const UserSchema = SchemaFactory.createForClass(User);

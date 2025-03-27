@@ -16,8 +16,16 @@ export class AuthService {
 
   async validateUser(username: string, pass: string): Promise<any> {
     const user = await this.usersService.validateUser(username, pass);
+
+    console.log('validateUser', user);
+
     if (user) {
-      const { passwordHash, ...result } = user;
+      // @ts-expect-error-error
+      const { passwordHash: _passwordHash, username, _id, role } = user;
+      const result = { username, _id, role };
+
+      console.log('Excluding passwordHash', result);
+
       return result;
     }
     return null;
@@ -26,8 +34,14 @@ export class AuthService {
   async login(user: any) {
     const payload = { username: user.username, sub: user._id, role: user.role };
     await Promise.resolve();
+
+    // console.log(payload);
+
     return {
-      access_token: this.jwtService.sign(payload),
+      userId: user._id,
+      access_token: this.jwtService.sign(payload, {
+        secret: process.env.JWT_SECRET,
+      }),
     };
   }
 

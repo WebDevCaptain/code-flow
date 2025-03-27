@@ -45,6 +45,9 @@ export class AuthController {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    // console.log('login user validated', user);
+
     return this.authService.login(user);
   }
 }
