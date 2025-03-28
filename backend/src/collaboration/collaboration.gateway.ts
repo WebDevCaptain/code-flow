@@ -119,7 +119,7 @@ export class CollaborationGateway
     // @ts-expect-error-error
     const userId = client.user.sub;
     await this.collaborationService.removeParticipant(data.snippetId, userId);
-    client.leave(data.snippetId);
+    await client.leave(data.snippetId);
     client.emit('leftSession', { message: 'Left the session' });
     this.logger.log(
       `User ${userId} left session for snippet ${data.snippetId}`,
