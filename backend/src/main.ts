@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { JwtWsAdapter } from './auth/jwt-adapter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.useWebSocketAdapter(new JwtWsAdapter(app, process.env.JWT_SECRET!));
 
   // Configuring Swagger for auto-generated OpenAPI docs
   const config = new DocumentBuilder()

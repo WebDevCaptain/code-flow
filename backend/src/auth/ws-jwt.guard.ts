@@ -11,6 +11,9 @@ export class WsJwtGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const client = context.switchToWs().getClient();
+
+    console.log('client in guard', client);
+
     // Try to extract token from query or Authorization header
     const token =
       client.handshake?.query?.token ||
@@ -20,14 +23,14 @@ export class WsJwtGuard implements CanActivate {
       throw new UnauthorizedException('No token provided');
     }
 
-    console.log('token verification for ws', token);
+    // console.log('token verification for ws', token);
 
     try {
       const payload = this.jwtService.verify(token, {
         secret: process.env.JWT_SECRET,
       });
       // Attach the decoded payload to the client for further use.
-      console.log('payload', payload);
+      console.log('payload JWT', payload);
 
       client.user = payload;
       return true;

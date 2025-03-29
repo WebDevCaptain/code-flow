@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/require-await */
 import {
   WebSocketGateway,
-  SubscribeMessage,
+  // SubscribeMessage,
   MessageBody,
   ConnectedSocket,
   OnGatewayConnection,
@@ -12,12 +12,20 @@ import {
 } from '@nestjs/websockets';
 import { CollaborationService } from './collaboration.service';
 import { CrdtService } from './crdt.service';
-import { Socket } from 'socket.io';
+// import { Socket } from 'socket.io';
+import { WebSocket } from 'ws';
 import { UseGuards, Logger } from '@nestjs/common';
 import { WsJwtGuard } from '../auth/ws-jwt.guard';
 import { SnippetsService } from '../snippets/snippets.service';
+import { JwtService } from '@nestjs/jwt';
 
-@WebSocketGateway({ cors: true })
+interface WebSocketWithUser extends WebSocket {
+  user: any;
+  req: any;
+  upgradeReq: any;
+}
+
+@WebSocketGateway({ cors: true, path: '/' })
 @UseGuards(WsJwtGuard)
 export class CollaborationGateway
   implements OnGatewayConnection, OnGatewayDisconnect
@@ -30,16 +38,71 @@ export class CollaborationGateway
     private readonly collaborationService: CollaborationService,
     private readonly crdtService: CrdtService,
     private readonly snippetsService: SnippetsService, // to check snippet collaborators
+    private jwtService: JwtService,
   ) {}
 
-  async handleConnection(client: Socket) {
-    this.logger.log(`Client connected: ${client.id}`);
-    // WsJwtGuard attaches user info to client.user
+  handleConnection(client: WebSocketWithUser) {
+    // Extract token from query parameters or headers.
+    console.log(
+      'client in gateway',
+      client.readyState,
+      client?.upgradeReq?.user,
+      client?.req?.user,
+    );
+
+    // try {
+    //   const payload = this.jwtService.verify(token, {
+    //     secret: process.env.JWT_SECRET,
+    //   });
+
+    //   client.user = payload;
+    // } catch (error) {
+    //   console.log(error);
+    //   client.send(JSON.stringify({ event: 'error', message: 'Invalid token' }));
+    //   client.close();
+    //   return;
+    // }
+    // this.logger.log(`Client connected: ${client.OPEN}`);
+    // // Attach a custom listener for messages.
+    // client.on('message', (message: string) => {
+    //   this.handleMessage(client, message);
+    // });
   }
 
-  async handleDisconnect(client: Socket) {
+  async handleDisconnect(client: any) {
     this.logger.log(`Client disconnected: ${client.id}`);
     // (Optional) You could remove the client from any sessions here.
+  }
+
+  private async handleMessage(client: any, message: string) {
+    let data;
+    try {
+      data = JSON.parse(message);
+    } catch (error) {
+      console.error(error);
+      client.send(JSON.stringify({ event: 'error', message: 'Invalid JSON' }));
+      return;
+    }
+
+    const event = data.event;
+    switch (event) {
+      case 'joinSession':
+        await this.handleJoinSession(data, client);
+        break;
+      // case 'sync':
+      //   await this.handleSync(data, client);
+      //   break;
+      case 'leaveSession':
+        await this.handleLeaveSession(data, client);
+        break;
+      case 'endSession':
+        await this.handleEndSession(data, client);
+        break;
+      default:
+        client.send(
+          JSON.stringify({ event: 'error', message: 'Unknown event' }),
+        );
+    }
   }
 
   /**
@@ -47,14 +110,15 @@ export class CollaborationGateway
    * Payload: { snippetId: string }
    * Only users who are collaborators on the snippet are allowed to join.
    */
-  @SubscribeMessage('joinSession')
+  // @SubscribeMessage('joinSession')
   async handleJoinSession(
     @MessageBody() data: { snippetId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: any,
   ) {
-    // @ts-expect-error-error
-    console.log('Joining session', data, client.user.sub);
-    // @ts-expect-error-error
+    console.log('Joining session', data);
+
+    return;
+
     const userId = client.user.sub;
     // Verify that the user is a collaborator on the snippet
     const snippet = await this.snippetsService.findOne(data.snippetId);
@@ -85,10 +149,10 @@ export class CollaborationGateway
    * Payload: { snippetId: string, operation: any }
    * Processes an edit operation using CRDT and broadcasts the update.
    */
-  @SubscribeMessage('edit')
+  // @SubscribeMessage('edit')
   async handleEdit(
     @MessageBody() data: { snippetId: string; operation: any },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: any,
   ) {
     console.log('Editing collaboration', data);
 
@@ -111,12 +175,11 @@ export class CollaborationGateway
    * Payload: { snippetId: string }
    * Removes the user from the session.
    */
-  @SubscribeMessage('leaveSession')
+  // @SubscribeMessage('leaveSession')
   async handleLeaveSession(
     @MessageBody() data: { snippetId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: any,
   ) {
-    // @ts-expect-error-error
     const userId = client.user.sub;
     await this.collaborationService.removeParticipant(data.snippetId, userId);
     await client.leave(data.snippetId);
@@ -131,10 +194,10 @@ export class CollaborationGateway
    * Payload: { snippetId: string }
    * Ends the session (e.g. when the snippet owner or an authorized collaborator ends it).
    */
-  @SubscribeMessage('endSession')
+  // @SubscribeMessage('endSession')
   async handleEndSession(
     @MessageBody() data: { snippetId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: any,
   ) {
     // (Authorization check could be added here.)
     const session = await this.collaborationService.endSession(data.snippetId);
