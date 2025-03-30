@@ -1,17 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '../users/schemas/user.schema';
-
-interface _ValidUser {
-  username: string;
-  _id: string;
-  role: string;
-}
-
-type ValidatedUser = _ValidUser | null;
 
 @Injectable()
 export class AuthService {
@@ -20,25 +10,24 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<ValidatedUser> {
+  async validateUser(username: string, pass: string): Promise<boolean> {
     const user = await this.usersService.validateUser(username, pass);
 
     // console.log('validateUser', user);
 
     if (user) {
-      // @ts-expect-error-error
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { passwordHash: _passwordHash, username, _id, role } = user;
-      const result = { username, _id, role };
-
-      // console.log('Excluding passwordHash', result);
-
-      return result;
+      return true;
     }
-    return null;
+    return false;
   }
 
-  async login(user: any) {
+  async login(username: string) {
+    const user = await this.usersService.findByUsername(username);
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
     const payload = { username: user.username, sub: user._id, role: user.role };
     await Promise.resolve();
 

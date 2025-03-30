@@ -37,14 +37,15 @@ export class AuthController {
     description: 'User logged in successfully, returns JWT token.',
   })
   async login(@Body() loginDto: LoginDto) {
-    const user = await this.authService.validateUser(
+    const isValid = await this.authService.validateUser(
       loginDto.username,
       loginDto.password,
     );
-    if (!user) {
+
+    if (!isValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.authService.login(user);
+    return this.authService.login(loginDto.username);
   }
 }

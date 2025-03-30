@@ -12,7 +12,7 @@ export class UsersService {
     username: string,
     email: string,
     password: string,
-  ): Promise<User> {
+  ): Promise<UserDocument> {
     const existingUser = await this.userModel
       .findOne({ $or: [{ username }, { email }] })
       .exec();
@@ -30,15 +30,18 @@ export class UsersService {
     return createdUser.save();
   }
 
-  async findByUsername(username: string): Promise<User | null> {
+  async findByUsername(username: string): Promise<UserDocument | null> {
     return this.userModel.findOne({ username }).exec();
   }
 
-  async findById(id: string): Promise<User | null> {
+  async findById(id: string): Promise<UserDocument | null> {
     return this.userModel.findById(id).exec();
   }
 
-  async validateUser(username: string, password: string): Promise<User | null> {
+  async validateUser(
+    username: string,
+    password: string,
+  ): Promise<UserDocument | null> {
     const user = await this.findByUsername(username);
     if (user && (await bcrypt.compare(password, user.passwordHash))) {
       return user;

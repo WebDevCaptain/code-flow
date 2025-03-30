@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { HydratedDocument } from 'mongoose';
 
-export type UserDocument = User & Document;
+export type UserDocument = HydratedDocument<User>;
 
 @Schema({ timestamps: true })
 export class User {
@@ -17,8 +17,5 @@ export class User {
   @Prop({ required: true, default: 'editor' })
   role: string; // e.g - admin, editor, read-only
 }
-
-// // Extend _id to User type
-// export type UserWithId = User & { _id: Types.ObjectId };
 
 export const UserSchema = SchemaFactory.createForClass(User);
