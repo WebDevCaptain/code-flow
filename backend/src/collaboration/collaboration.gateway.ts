@@ -6,13 +6,13 @@ import {
   OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
+import { UseGuards, Logger } from '@nestjs/common';
+import { Socket } from 'socket.io';
 import * as Y from 'yjs';
 import { Buffer } from 'buffer';
-import { Socket } from 'socket.io';
 
 import { CollaborationService } from './collaboration.service';
 import { CrdtService } from './crdt.service';
-import { UseGuards, Logger } from '@nestjs/common';
 import { WsJwtGuard } from '../auth/ws-jwt.guard';
 import { SnippetsService } from '../snippets/snippets.service';
 
@@ -75,10 +75,12 @@ export class CollaborationGateway
     const doc = this.crdtService.getDoc(data.snippetId, snippet.content);
     // Encode the current state as an update and send it to the client.
     const update = Y.encodeStateAsUpdate(doc);
+
     client.emit('sessionState', {
       update: Buffer.from(update).toString('base64'),
       sessionId: session.snippetId,
     });
+
     this.logger.log(
       `User ${userId} joined session for snippet ${data.snippetId}`,
     );
@@ -123,8 +125,10 @@ export class CollaborationGateway
     const session = await this.collaborationService.endSession(data.snippetId);
     // Remove the Y.Doc from memory.
     this.crdtService.removeDoc(data.snippetId);
+
     client.to(data.snippetId).emit('sessionEnded', { session });
     client.emit('sessionEnded', { session });
+
     this.logger.log(`Session for snippet ${data.snippetId} ended`);
   }
 }

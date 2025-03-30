@@ -76,6 +76,10 @@
 
       // Join session on button click
       joinBtn.addEventListener("click", () => {
+        if (socket) {
+          socket.disconnect();
+        }
+
         const snippetId = snippetIdInput.value;
         const token = tokenInput.value;
 
@@ -89,10 +93,11 @@
 
         socket.on("connect", () => {
           console.log("Connected to server");
+          alert("Connected to server ✅");
           socket.emit("joinSession", { snippetId });
         });
 
-        // When receiving the current session state, apply the update to the local Y.Doc.
+        // When receiving the current session state, apply the update to the local Y.Doc. (this only happens during the initial join)
         socket.on("sessionState", (data) => {
           console.log("Received session state", data);
           const update = new Uint8Array(
@@ -118,6 +123,7 @@
 
         socket.on("sessionEnded", (data) => {
           console.log("Session ended", data);
+          alert("Session ended");
           socket.disconnect();
         });
 
