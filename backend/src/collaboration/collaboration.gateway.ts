@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/require-await */
 import {
   WebSocketGateway,
   SubscribeMessage,
@@ -10,14 +6,22 @@ import {
   OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
+import * as Y from 'yjs';
+import { Buffer } from 'buffer';
+
 import { CollaborationService } from './collaboration.service';
 import { CrdtService } from './crdt.service';
 import { Socket } from 'socket.io';
 import { UseGuards, Logger } from '@nestjs/common';
 import { WsJwtGuard } from '../auth/ws-jwt.guard';
 import { SnippetsService } from '../snippets/snippets.service';
-import * as Y from 'yjs';
-import { Buffer } from 'buffer';
+
+// Extend Socket type to include user info
+declare module 'socket.io' {
+  interface Socket {
+    user: { sub: string };
+  }
+}
 
 @WebSocketGateway({ cors: true })
 @UseGuards(WsJwtGuard)
@@ -32,12 +36,12 @@ export class CollaborationGateway
     private readonly snippetsService: SnippetsService, // to check snippet collaborators
   ) {}
 
-  async handleConnection(client: Socket) {
+  handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
     // WsJwtGuard attaches user info to client.user
   }
 
-  async handleDisconnect(client: Socket) {
+  handleDisconnect(client: Socket) {
     this.logger.log(`Client disconnected: ${client.id}`);
   }
 
@@ -50,8 +54,7 @@ export class CollaborationGateway
     @MessageBody() data: { snippetId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    // @ts-expect-error-error
-    const userId = client.user.sub;
+    const userId: string = client.user.sub;
     // Verify that the user is a collaborator on the snippet
     const snippet = await this.snippetsService.findOne(data.snippetId);
     if (!snippet.collaborators.some((collab) => collab.toString() === userId)) {
