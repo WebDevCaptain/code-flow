@@ -25,7 +25,7 @@ export class CrdtService {
    * Apply a Yjs update (encoded in base64) to the Y.Doc.
    */
   applyUpdate(snippetId: string, updateBase64: string): void {
-    console.log('applyUpdate', atob(updateBase64));
+    // console.log('applyUpdate', atob(updateBase64));
 
     const update = Uint8Array.from(Buffer.from(updateBase64, 'base64'));
 
