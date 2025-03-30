@@ -20,14 +20,14 @@ export class WsJwtGuard implements CanActivate {
       throw new UnauthorizedException('No token provided');
     }
 
-    console.log('token verification for ws', token);
+    // console.log('token verification for ws', token);
 
     try {
       const payload = this.jwtService.verify(token, {
         secret: process.env.JWT_SECRET,
       });
       // Attach the decoded payload to the client for further use.
-      console.log('payload', payload);
+      // console.log('payload', payload);
 
       client.user = payload;
       return true;

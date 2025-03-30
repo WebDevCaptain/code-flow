@@ -17,14 +17,14 @@ export class AuthService {
   async validateUser(username: string, pass: string): Promise<any> {
     const user = await this.usersService.validateUser(username, pass);
 
-    console.log('validateUser', user);
+    // console.log('validateUser', user);
 
     if (user) {
       // @ts-expect-error-error
       const { passwordHash: _passwordHash, username, _id, role } = user;
       const result = { username, _id, role };
 
-      console.log('Excluding passwordHash', result);
+      // console.log('Excluding passwordHash', result);
 
       return result;
     }

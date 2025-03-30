@@ -16,6 +16,8 @@ import { Socket } from 'socket.io';
 import { UseGuards, Logger } from '@nestjs/common';
 import { WsJwtGuard } from '../auth/ws-jwt.guard';
 import { SnippetsService } from '../snippets/snippets.service';
+import * as Y from 'yjs';
+import { Buffer } from 'buffer';
 
 @WebSocketGateway({ cors: true })
 @UseGuards(WsJwtGuard)
@@ -23,8 +25,6 @@ export class CollaborationGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   private logger = new Logger('CollaborationGateway');
-  // In-memory CRDT state per snippet session (keyed by snippetId)
-  private sessionStates: Map<string, string> = new Map();
 
   constructor(
     private readonly collaborationService: CollaborationService,
@@ -39,21 +39,17 @@ export class CollaborationGateway
 
   async handleDisconnect(client: Socket) {
     this.logger.log(`Client disconnected: ${client.id}`);
-    // (Optional) You could remove the client from any sessions here.
   }
 
   /**
    * Client event: joinSession
    * Payload: { snippetId: string }
-   * Only users who are collaborators on the snippet are allowed to join.
    */
   @SubscribeMessage('joinSession')
   async handleJoinSession(
     @MessageBody() data: { snippetId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    // @ts-expect-error-error
-    console.log('Joining session', data, client.user.sub);
     // @ts-expect-error-error
     const userId = client.user.sub;
     // Verify that the user is a collaborator on the snippet
@@ -70,11 +66,16 @@ export class CollaborationGateway
       data.snippetId,
       userId,
     );
-    // Join the WebSocket room for this snippet.
+
     await client.join(data.snippetId);
-    // Send the current CRDT state (or empty if none) to the client.
-    const state = this.sessionStates.get(data.snippetId) || '';
-    client.emit('sessionState', { state, sessionId: session.sessionId });
+    // Initialize or get the Y.Doc for the snippet using the snippet content from DB.
+    const doc = this.crdtService.getDoc(data.snippetId, snippet.content);
+    // Encode the current state as an update and send it to the client.
+    const update = Y.encodeStateAsUpdate(doc);
+    client.emit('sessionState', {
+      update: Buffer.from(update).toString('base64'),
+      sessionId: session.snippetId,
+    });
     this.logger.log(
       `User ${userId} joined session for snippet ${data.snippetId}`,
     );
@@ -82,65 +83,43 @@ export class CollaborationGateway
 
   /**
    * Client event: edit
-   * Payload: { snippetId: string, operation: any }
-   * Processes an edit operation using CRDT and broadcasts the update.
+   * Payload: { snippetId: string, update: string }
+   * Expects 'update' to be a base64 encoded Yjs update.
    */
   @SubscribeMessage('edit')
   async handleEdit(
-    @MessageBody() data: { snippetId: string; operation: any },
+    @MessageBody() data: { snippetId: string; update: string },
     @ConnectedSocket() client: Socket,
   ) {
-    console.log('Editing collaboration', data);
-
     const snippetId = data.snippetId;
-    const currentState = this.sessionStates.get(snippetId) || '';
-    // Apply the operation via our basic CRDT service.
-    const newState = this.crdtService.applyOperation(
-      currentState,
-      data.operation,
-    );
-    this.sessionStates.set(snippetId, newState);
-    // Broadcast the update to all clients in the room (except sender).
-    client
-      .to(snippetId)
-      .emit('sessionUpdate', { state: newState, operation: data.operation });
-  }
-
-  /**
-   * Client event: leaveSession
-   * Payload: { snippetId: string }
-   * Removes the user from the session.
-   */
-  @SubscribeMessage('leaveSession')
-  async handleLeaveSession(
-    @MessageBody() data: { snippetId: string },
-    @ConnectedSocket() client: Socket,
-  ) {
-    // @ts-expect-error-error
-    const userId = client.user.sub;
-    await this.collaborationService.removeParticipant(data.snippetId, userId);
-    await client.leave(data.snippetId);
-    client.emit('leftSession', { message: 'Left the session' });
-    this.logger.log(
-      `User ${userId} left session for snippet ${data.snippetId}`,
-    );
+    // Apply the update to the Y.Doc.
+    try {
+      this.crdtService.applyUpdate(snippetId, data.update);
+    } catch (err) {
+      this.logger.error('Failed to apply update via Yjs');
+      this.logger.error(err);
+      return;
+    }
+    // Retrieve the updated content from the Y.Doc.
+    const newContent = this.crdtService.getCurrentContent(snippetId);
+    // Update the snippet in MongoDB.
+    await this.snippetsService.update(snippetId, { content: newContent });
+    // Broadcast the update to all clients in the room except the sender.
+    client.to(snippetId).emit('sessionUpdate', { update: data.update });
   }
 
   /**
    * Client event: endSession
    * Payload: { snippetId: string }
-   * Ends the session (e.g. when the snippet owner or an authorized collaborator ends it).
    */
   @SubscribeMessage('endSession')
   async handleEndSession(
     @MessageBody() data: { snippetId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    // (Authorization check could be added here.)
     const session = await this.collaborationService.endSession(data.snippetId);
-    // Clear in-memory state.
-    this.sessionStates.delete(data.snippetId);
-    // Notify all clients in the room that the session has ended.
+    // Remove the Y.Doc from memory.
+    this.crdtService.removeDoc(data.snippetId);
     client.to(data.snippetId).emit('sessionEnded', { session });
     client.emit('sessionEnded', { session });
     this.logger.log(`Session for snippet ${data.snippetId} ended`);
