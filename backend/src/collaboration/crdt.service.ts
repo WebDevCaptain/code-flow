@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-base-to-string */
 import { Injectable } from '@nestjs/common';
 import * as Y from 'yjs';
 import { Buffer } from 'buffer';
@@ -32,8 +31,6 @@ export class CrdtService {
 
     const doc = this.docs.get(snippetId);
 
-    console.log('doc', doc?.getText('content').toString());
-
     if (doc) {
       Y.applyUpdate(doc, update);
     }
@@ -45,7 +42,9 @@ export class CrdtService {
   getCurrentContent(snippetId: string): string {
     const doc = this.docs.get(snippetId);
     if (doc) {
-      return doc.getText('content').toString();
+      const content = doc.getText('content');
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string
+      return content.toString();
     }
     return '';
   }

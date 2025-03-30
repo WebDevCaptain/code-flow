@@ -8,10 +8,10 @@ import {
 } from '@nestjs/websockets';
 import * as Y from 'yjs';
 import { Buffer } from 'buffer';
+import { Socket } from 'socket.io';
 
 import { CollaborationService } from './collaboration.service';
 import { CrdtService } from './crdt.service';
-import { Socket } from 'socket.io';
 import { UseGuards, Logger } from '@nestjs/common';
 import { WsJwtGuard } from '../auth/ws-jwt.guard';
 import { SnippetsService } from '../snippets/snippets.service';
