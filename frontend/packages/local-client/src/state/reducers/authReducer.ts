@@ -28,7 +28,12 @@ const authReducer = (state = initialState, action: Action): AuthState => {
     case ActionType.LOGIN_FAILURE:
       return { ...state, isAuthenticated: false, error: action.payload };
     case ActionType.LOGOUT:
-      return initialState;
+      return {
+        isAuthenticated: false,
+        user: undefined,
+        token: undefined,
+        error: undefined,
+      };
     default:
       return state;
   }

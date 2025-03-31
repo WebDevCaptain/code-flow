@@ -3,7 +3,7 @@ import { Container, Typography, Button } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
 import io, { Socket } from "socket.io-client";
 import * as Y from "yjs";
-import MonacoEditor from "react-monaco-editor";
+import MonacoEditor, { OnMount } from "@monaco-editor/react";
 
 const CollaborativeSession: React.FC = () => {
   const { id: snippetId } = useParams<{ id: string }>();
@@ -13,6 +13,28 @@ const CollaborativeSession: React.FC = () => {
   const ytext = ydoc.getText("content");
   const editorRef = useRef<any>(null);
 
+  // Flag to prevent infinite update loop
+  const isRemoteUpdate = useRef(false);
+
+  const onEditorDidMount: OnMount = (monacoEditor, _monaco) => {
+    editorRef.current = monacoEditor;
+
+    monacoEditor.onDidChangeModelContent(() => {
+      // If this change was triggered by a remote update, skip sending an update back.
+      if (isRemoteUpdate.current) {
+        isRemoteUpdate.current = false;
+        return;
+      }
+      // Local update: update Yjs doc with current editor value.
+      ydoc.transact(() => {
+        ytext.delete(0, ytext.length);
+        ytext.insert(0, monacoEditor.getValue());
+      });
+    });
+
+    monacoEditor.getModel()?.updateOptions({ tabSize: 2 });
+  };
+
   // Initialize Socket.IO connection on mount
   useEffect(() => {
     const token = localStorage.getItem("access_token");
@@ -20,6 +42,7 @@ const CollaborativeSession: React.FC = () => {
     setSocket(s);
 
     s.on("connect", () => {
+      console.log("Connected to server ✅");
       s.emit("joinSession", { snippetId });
     });
 
@@ -30,8 +53,19 @@ const CollaborativeSession: React.FC = () => {
           .map((c) => c.charCodeAt(0)),
       );
       Y.applyUpdate(ydoc, update);
+
+      console.log("Received session state", ytext.toString());
+
       if (editorRef.current) {
-        editorRef.current.editor.setValue(ytext.toString());
+        // Save current selection
+        const currentSelection = editorRef.current.getSelection();
+        isRemoteUpdate.current = true;
+        // Update editor value
+        editorRef.current.setValue(ytext.toString());
+        // Restore selection if possible
+        if (currentSelection) {
+          editorRef.current.setSelection(currentSelection);
+        }
       }
     });
 
@@ -42,29 +76,42 @@ const CollaborativeSession: React.FC = () => {
           .map((c) => c.charCodeAt(0)),
       );
       Y.applyUpdate(ydoc, update);
+
+      console.log("Received session update", ytext.toString());
+
       if (editorRef.current) {
-        editorRef.current.editor.setValue(ytext.toString());
+        const currentSelection = editorRef.current.getSelection();
+        isRemoteUpdate.current = true;
+
+        editorRef.current.setValue(ytext.toString());
+
+        if (currentSelection) {
+          editorRef.current.setSelection(currentSelection);
+        }
       }
     });
 
     s.on("sessionEnded", () => {
+      console.log("Session ended");
       s.disconnect();
       navigate("/");
     });
 
     return () => {
+      console.log("Disconnected from server");
       s.disconnect();
     };
   }, [snippetId, ydoc, ytext, navigate]);
 
   // Observe local changes and send updates
   useEffect(() => {
-    const observer = (event: any) => {
+    const observer = () => {
       const update = Y.encodeStateAsUpdate(ydoc);
       const updateBase64 = btoa(String.fromCharCode(...new Uint8Array(update)));
       socket?.emit("edit", { snippetId, update: updateBase64 });
     };
     ytext.observe(observer);
+
     return () => {
       ytext.unobserve(observer);
     };
@@ -76,16 +123,20 @@ const CollaborativeSession: React.FC = () => {
         Collaborative Editing
       </Typography>
       <MonacoEditor
-        ref={editorRef}
+        onMount={onEditorDidMount}
+        value={ytext.toString()}
+        height="60vh"
         language="javascript"
         theme="vs-dark"
-        value={ytext.toString()}
-        options={{ automaticLayout: true }}
-        onChange={(value) => {
-          // local changes will automatically update Yjs doc if you bind it via Monaco's onChange.
-          // For this demo, we assume Yjs is the source of truth.
+        options={{
+          wordWrap: "on",
+          minimap: { enabled: false },
+          folding: true,
+          lineNumbersMinChars: 3,
+          fontSize: 18,
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
         }}
-        height="60vh"
       />
       <Button
         variant="contained"

@@ -18,7 +18,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   createSnippet,
   updateSnippet,
-  executeSnippet,
+  // executeSnippet,
   fetchSnippet,
 } from "../state/action-creators";
 import { RootState } from "../state/reducers";
@@ -147,7 +147,11 @@ const SnippetEditor: React.FC = () => {
       >
         <DialogTitle>Execution Result</DialogTitle>
         <DialogContent>
-          <pre>{execResult}</pre>
+          <pre style={{ whiteSpace: "pre-wrap" }}>
+            {execResult
+              ? execResult.replace(/\\n/g, "\n").replace(/^"|"$/g, "")
+              : ""}
+          </pre>
         </DialogContent>
       </Dialog>
     </Container>
