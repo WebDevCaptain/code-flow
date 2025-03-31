@@ -1,0 +1,8 @@
+{
+  "name": "root",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter='./packages/*' run dev"
+  },
+  "devDependencies": {}
+}
