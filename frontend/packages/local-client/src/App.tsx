@@ -1,21 +1,53 @@
-import "bulmaswatch/superhero/bulmaswatch.min.css";
-import "@fortawesome/fontawesome-free/css/all.min.css";
+import React from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { useSelector, Provider } from "react-redux";
 
-import { Provider } from "react-redux";
-
-import CellList from "./components/cell-list";
 import { store } from "./state";
+import { RootState } from "./state/reducers";
 
-const App = () => {
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import SnippetList from "./pages/SnippetList";
+import SnippetEditor from "./pages/SnippetEditor";
+import CollaborativeSession from "./pages/CollaborativeSession";
+import Header from "./components/Header";
+
+const App: React.FC = () => {
+  const isAuthenticated = useSelector(
+    (state: RootState) => state.auth.isAuthenticated,
+  );
+
   return (
-    <div>
-      <Provider store={store}>
-        <div>
-          <CellList />
-        </div>
-      </Provider>
-    </div>
+    <Router>
+      {isAuthenticated && <Header />}
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        {isAuthenticated ? (
+          <>
+            <Route path="/" element={<SnippetList />} />
+            <Route path="/editor/:id?" element={<SnippetEditor />} />
+            <Route path="/collaborate/:id" element={<CollaborativeSession />} />
+          </>
+        ) : (
+          <Route path="*" element={<Navigate to="/login" />} />
+        )}
+      </Routes>
+    </Router>
   );
 };
 
-export default App;
+const AppWithProvider = () => {
+  return (
+    <Provider store={store}>
+      <App />
+    </Provider>
+  );
+};
+
+export default AppWithProvider;

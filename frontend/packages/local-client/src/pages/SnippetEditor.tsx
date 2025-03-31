@@ -1,0 +1,131 @@
+import React, { useState } from "react";
+import {
+  Container,
+  TextField,
+  Button,
+  Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+} from "@mui/material";
+import MonacoEditor from "react-monaco-editor";
+import { useParams, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import {
+  createSnippet,
+  updateSnippet,
+  executeSnippet,
+} from "../state/action-creators";
+
+const SnippetEditor: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const [title, setTitle] = useState("");
+  const [language, setLanguage] = useState<"python" | "javascript">("python");
+  const [code, setCode] = useState("");
+  const [execResult, setExecResult] = useState<string | null>(null);
+  const [openExec, setOpenExec] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  // If editing an existing snippet, load its data here (omitted for brevity)
+
+  const handleSave = async () => {
+    if (id) {
+      await dispatch<any>(
+        updateSnippet(id, { title, content: code, language }),
+      );
+    } else {
+      await dispatch<any>(createSnippet({ title, content: code, language }));
+    }
+    navigate("/");
+  };
+
+  const handleExecute = async () => {
+    if (language === "python") {
+      const result = await dispatch<any>(executeSnippet(id as string));
+      setExecResult(JSON.stringify(result, null, 2));
+    } else {
+      // For JavaScript, assume local execution is available
+      try {
+        // eslint-disable-next-line no-eval
+        const result = eval(code);
+        setExecResult(String(result));
+      } catch (err: any) {
+        setExecResult(err.message);
+      }
+    }
+    setOpenExec(true);
+  };
+
+  return (
+    <Container>
+      <Typography variant="h4">
+        {id ? "Edit Snippet" : "Create Snippet"}
+      </Typography>
+      <TextField
+        label="Title"
+        fullWidth
+        margin="normal"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <FormControl fullWidth margin="normal">
+        <InputLabel>Language</InputLabel>
+        <Select
+          value={language}
+          label="Language"
+          onChange={(e) =>
+            setLanguage(e.target.value as "python" | "javascript")
+          }
+        >
+          <MenuItem value="python">Python</MenuItem>
+          <MenuItem value="javascript">JavaScript</MenuItem>
+        </Select>
+      </FormControl>
+      <div
+        style={{
+          height: "60vh",
+          border: "1px solid #ccc",
+          marginBottom: "1rem",
+        }}
+      >
+        <MonacoEditor
+          language={language === "python" ? "python" : "javascript"}
+          theme="vs-dark"
+          value={code}
+          onChange={setCode}
+          options={{ automaticLayout: true }}
+        />
+      </div>
+      <Button variant="contained" color="primary" onClick={handleSave}>
+        Save Snippet
+      </Button>
+      <Button
+        variant="outlined"
+        color="secondary"
+        onClick={handleExecute}
+        style={{ marginLeft: "1rem" }}
+      >
+        Execute
+      </Button>
+
+      <Dialog
+        open={openExec}
+        onClose={() => setOpenExec(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Execution Result</DialogTitle>
+        <DialogContent>
+          <pre>{execResult}</pre>
+        </DialogContent>
+      </Dialog>
+    </Container>
+  );
+};
+
+export default SnippetEditor;

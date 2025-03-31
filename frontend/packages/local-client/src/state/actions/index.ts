@@ -1,5 +1,6 @@
 import { ActionType } from "../action-types";
 import { CellTypes, Cell } from "../cell";
+import { Snippet } from "../reducers/snippetReducer";
 
 export type Direction = "up" | "down";
 
@@ -69,6 +70,35 @@ export interface SaveCellsErrorAction {
   payload: string;
 }
 
+export interface LoginSuccessAction {
+  type: ActionType.LOGIN_SUCCESS;
+  payload: {
+    user: {
+      username: string;
+    };
+    token: string;
+  };
+}
+
+export interface LoginFailureAction {
+  type: ActionType.LOGIN_FAILURE;
+  payload: string;
+}
+
+export interface LogoutAction {
+  type: ActionType.LOGOUT;
+}
+
+export interface FetchSnippetsSucessAction {
+  type: ActionType.FETCH_SNIPPETS_SUCCESS;
+  payload: Snippet[];
+}
+
+export interface FetchSnippetsFailureAction {
+  type: ActionType.FETCH_SNIPPETS_FAILURE;
+  payload: string;
+}
+
 export type Action =
   | MoveCellAction
   | DeleteCellAction
@@ -79,4 +109,9 @@ export type Action =
   | FetchCellsAction
   | FetchCellsCompleteAction
   | FetchCellsErrorAction
-  | SaveCellsErrorAction;
+  | SaveCellsErrorAction
+  | LoginSuccessAction
+  | LoginFailureAction
+  | LogoutAction
+  | FetchSnippetsSucessAction
+  | FetchSnippetsFailureAction;

@@ -1,5 +1,6 @@
 // import axios from "axios";
 import { Dispatch } from "redux";
+import { AppDispatch } from "../dispatch";
 import { RootState } from "../reducers/index";
 import bundle from "../../bundler";
 import { ActionType } from "../action-types";
@@ -13,6 +14,8 @@ import {
 } from "../actions";
 import { Cell, CellTypes } from "../cell";
 import { getCellsFromDB, saveCellsInDB } from "../cells-db";
+import api from "../../api/api";
+import { Snippet } from "../reducers/snippetReducer";
 
 export const updateCell = (id: string, content: string): UpdateCellAction => {
   return {
@@ -121,4 +124,102 @@ export const saveCells = () => {
       });
     }
   };
+};
+
+// <---- Auth Actions ---->
+
+export const login =
+  (username: string, password: string) =>
+  async (dispatch: Dispatch<Action>) => {
+    try {
+      const response = await api.post("/auth/login", { username, password });
+      const { access_token } = response.data;
+      // decode user info if needed
+      localStorage.setItem("access_token", access_token);
+      dispatch({
+        type: ActionType.LOGIN_SUCCESS,
+        payload: { user: { username }, token: access_token },
+      });
+    } catch (error: any) {
+      dispatch({
+        type: ActionType.LOGIN_FAILURE,
+        payload: error.response.data.message,
+      });
+    }
+  };
+
+export const signup =
+  (username: string, email: string, password: string) =>
+  async (dispatch: AppDispatch) => {
+    try {
+      await api.post("/auth/signup", { username, email, password });
+      // Optionally login right away
+      await dispatch(login(username, password));
+    } catch (error: any) {
+      dispatch({
+        type: ActionType.LOGIN_FAILURE,
+        payload: error.response.data.message,
+      });
+    }
+  };
+
+export const logout = () => (dispatch: Dispatch<Action>) => {
+  localStorage.removeItem("access_token");
+  dispatch({ type: ActionType.LOGOUT });
+};
+
+// <---- Snippet Actions ---->
+export const fetchSnippets = () => async (dispatch: Dispatch<Action>) => {
+  try {
+    const response = await api.get("/snippets");
+    dispatch({
+      type: ActionType.FETCH_SNIPPETS_SUCCESS,
+      payload: response.data,
+    });
+  } catch (error: any) {
+    dispatch({
+      type: ActionType.FETCH_SNIPPETS_FAILURE,
+      payload: error.response.data.message,
+    });
+  }
+};
+
+export const createSnippet =
+  (snippetData: Partial<Snippet>) => async (dispatch: AppDispatch) => {
+    try {
+      await api.post("/snippets", snippetData);
+      await dispatch(fetchSnippets());
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
+export const updateSnippet =
+  (id: string, snippetData: Partial<Snippet>) =>
+  async (dispatch: AppDispatch) => {
+    try {
+      await api.put(`/snippets/${id}`, snippetData);
+      await dispatch(fetchSnippets());
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
+export const deleteSnippet = (id: string) => async (dispatch: AppDispatch) => {
+  try {
+    await api.delete(`/snippets/${id}`);
+    await dispatch(fetchSnippets());
+  } catch (error: any) {
+    console.error(error);
+  }
+};
+
+export const executeSnippet = (id: string) => async () => {
+  try {
+    const response = await api.post(`/snippets/${id}/execute`);
+    // Handle execution result (e.g. show modal)
+    return response.data;
+  } catch (error: any) {
+    console.error(error);
+  }
 };

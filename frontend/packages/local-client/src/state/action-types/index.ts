@@ -9,4 +9,9 @@ export enum ActionType {
   FETCH_CELLS_COMPLETE = "fetch_cells_complete",
   FETCH_CELLS_ERROR = "fetch_cells_error",
   SAVE_CELLS_ERROR = "save_cells_error",
+  LOGIN_SUCCESS = "login_success",
+  LOGIN_FAILURE = "login_failure",
+  LOGOUT = "logout",
+  FETCH_SNIPPETS_SUCCESS = "fetch_snippets_success",
+  FETCH_SNIPPETS_FAILURE = "fetch_snippets_failure",
 }
