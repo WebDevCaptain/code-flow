@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../state/action-creators";
 import { RootState } from "../state/reducers";
@@ -12,11 +12,23 @@ const Login: React.FC = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
+  useEffect(() => {
+    if (auth.isAuthenticated) {
+      console.log("Authenticated, redirecting to /");
+      navigate("/");
+    }
+  }, [auth.isAuthenticated, navigate]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
     await dispatch<any>(login(username, password));
+
     if (auth.isAuthenticated) {
+      console.log("Authenticated, redirecting to /");
       navigate("/");
+    } else {
+      console.log("Not authenticated, not redirecting");
     }
   };
 

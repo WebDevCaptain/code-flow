@@ -2,6 +2,8 @@
 import { Action } from "../actions";
 import { ActionType } from "../action-types";
 
+const token = localStorage.getItem("access_token");
+
 export interface AuthState {
   isAuthenticated: boolean;
   user?: any;
@@ -10,7 +12,8 @@ export interface AuthState {
 }
 
 const initialState: AuthState = {
-  isAuthenticated: false,
+  isAuthenticated: token ? true : false,
+  token: token ? token : undefined,
 };
 
 const authReducer = (state = initialState, action: Action): AuthState => {

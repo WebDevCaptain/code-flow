@@ -11,6 +11,7 @@ export interface Snippet {
 
 export interface SnippetState {
   snippets: Snippet[];
+  currentSnippet?: Snippet;
   error?: string;
 }
 
@@ -24,7 +25,10 @@ const snippetReducer = (state = initialState, action: Action): SnippetState => {
       return { ...state, snippets: action.payload };
     case ActionType.FETCH_SNIPPETS_FAILURE:
       return { ...state, error: action.payload };
-    // add cases for create, update, delete
+    case ActionType.FETCH_SNIPPET_SUCCESS:
+      return { ...state, currentSnippet: action.payload };
+    case ActionType.FETCH_SNIPPET_FAILURE:
+      return { ...state, error: action.payload };
     default:
       return state;
   }

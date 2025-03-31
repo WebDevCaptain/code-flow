@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Container,
   TextField,
@@ -14,24 +14,48 @@ import {
 } from "@mui/material";
 import MonacoEditor from "react-monaco-editor";
 import { useParams, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   createSnippet,
   updateSnippet,
   executeSnippet,
+  fetchSnippet,
 } from "../state/action-creators";
+import { RootState } from "../state/reducers";
+import api from "../api/api";
 
 const SnippetEditor: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  // Local state for form fields
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState<"python" | "javascript">("python");
   const [code, setCode] = useState("");
   const [execResult, setExecResult] = useState<string | null>(null);
   const [openExec, setOpenExec] = useState(false);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
 
-  // If editing an existing snippet, load its data here (omitted for brevity)
+  // Get current snippet from Redux store
+  const currentSnippet = useSelector(
+    (state: RootState) => state.snippet.currentSnippet,
+  );
+
+  // When component mounts, if an id is present, fetch the snippet
+  useEffect(() => {
+    if (id) {
+      dispatch<any>(fetchSnippet(id));
+    }
+  }, [dispatch, id]);
+
+  // When the current snippet is fetched, update local state fields
+  useEffect(() => {
+    if (currentSnippet && id) {
+      setTitle(currentSnippet.title);
+      setLanguage(currentSnippet.language as "python" | "javascript");
+      setCode(currentSnippet.content);
+    }
+  }, [currentSnippet, id]);
 
   const handleSave = async () => {
     if (id) {
@@ -46,11 +70,13 @@ const SnippetEditor: React.FC = () => {
 
   const handleExecute = async () => {
     if (language === "python") {
-      const result = await dispatch<any>(executeSnippet(id as string));
-      setExecResult(JSON.stringify(result, null, 2));
+      // const result = await dispatch<any>(executeSnippet(id as string));
+      // setExecResult(JSON.stringify(result, null, 2));
+      const response = await api.post(`/snippets/${id}/execute`);
+      setExecResult(JSON.stringify(response.data.result, null, 2));
     } else {
-      // For JavaScript, assume local execution is available
       try {
+        // For JavaScript execution in the browser
         // eslint-disable-next-line no-eval
         const result = eval(code);
         setExecResult(String(result));
@@ -98,7 +124,7 @@ const SnippetEditor: React.FC = () => {
           theme="vs-dark"
           value={code}
           onChange={setCode}
-          options={{ automaticLayout: true }}
+          options={{ automaticLayout: true, minimap: { enabled: false } }}
         />
       </div>
       <Button variant="contained" color="primary" onClick={handleSave}>

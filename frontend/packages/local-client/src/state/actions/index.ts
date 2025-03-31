@@ -99,6 +99,16 @@ export interface FetchSnippetsFailureAction {
   payload: string;
 }
 
+export interface FetchSnippetSuccessAction {
+  type: ActionType.FETCH_SNIPPET_SUCCESS;
+  payload: Snippet;
+}
+
+export interface FetchSnippetFailureAction {
+  type: ActionType.FETCH_SNIPPET_FAILURE;
+  payload: string;
+}
+
 export type Action =
   | MoveCellAction
   | DeleteCellAction
@@ -114,4 +124,6 @@ export type Action =
   | LoginFailureAction
   | LogoutAction
   | FetchSnippetsSucessAction
-  | FetchSnippetsFailureAction;
+  | FetchSnippetsFailureAction
+  | FetchSnippetSuccessAction
+  | FetchSnippetFailureAction;

@@ -184,6 +184,22 @@ export const fetchSnippets = () => async (dispatch: Dispatch<Action>) => {
   }
 };
 
+export const fetchSnippet =
+  (id: string) => async (dispatch: Dispatch<Action>) => {
+    try {
+      const response = await api.get(`/snippets/${id}`);
+      dispatch({
+        type: ActionType.FETCH_SNIPPET_SUCCESS,
+        payload: response.data,
+      });
+    } catch (error: any) {
+      dispatch({
+        type: ActionType.FETCH_SNIPPET_FAILURE,
+        payload: error.response.data.message,
+      });
+    }
+  };
+
 export const createSnippet =
   (snippetData: Partial<Snippet>) => async (dispatch: AppDispatch) => {
     try {
