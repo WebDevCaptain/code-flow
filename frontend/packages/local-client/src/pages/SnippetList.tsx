@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Container, Grid, Typography, Button } from "@mui/material";
+import { Container, Grid, Typography, Button, Box } from "@mui/material";
 
 import { useNavigate } from "react-router-dom";
 
@@ -19,20 +19,30 @@ const SnippetList: React.FC = () => {
   }, [dispatch]);
 
   return (
-    <Container>
-      <Typography variant="h4" gutterBottom>
-        My Snippets
-      </Typography>
-      <Button
-        variant="contained"
-        color="primary"
-        onClick={() => navigate("/editor")}
+    <Container maxWidth="lg">
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        marginTop={"1rem"}
       >
-        Create New Snippet
-      </Button>
-      <Grid container spacing={2} style={{ marginTop: "1rem" }}>
+        <Typography variant="h4" gutterBottom>
+          My Snippets
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          size="small"
+          sx={{ padding: "0.5rem 1rem" }}
+          onClick={() => navigate("/editor")}
+        >
+          Create New Snippet
+        </Button>
+      </Box>
+
+      <Grid container spacing={1} style={{ marginTop: "1rem" }}>
         {snippetState.snippets.map((snippet) => (
-          <Grid item xs={12} sm={6} md={4} key={snippet._id}>
+          <Grid xs={12} sm={6} md={4} key={snippet._id}>
             <SnippetCard snippet={snippet} />
           </Grid>
         ))}
