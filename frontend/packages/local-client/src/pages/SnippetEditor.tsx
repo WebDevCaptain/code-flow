@@ -11,14 +11,19 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
+  Grid,
+  Paper,
+  Stack,
+  Box,
 } from "@mui/material";
+import SaveIcon from "@mui/icons-material/Save";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import MonacoEditor from "react-monaco-editor";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createSnippet,
   updateSnippet,
-  // executeSnippet,
   fetchSnippet,
 } from "../state/action-creators";
 import { RootState } from "../state/reducers";
@@ -70,8 +75,6 @@ const SnippetEditor: React.FC = () => {
 
   const handleExecute = async () => {
     if (language === "python") {
-      // const result = await dispatch<any>(executeSnippet(id as string));
-      // setExecResult(JSON.stringify(result, null, 2));
       const response = await api.post(`/snippets/${id}/execute`);
       setExecResult(JSON.stringify(response.data.result, null, 2));
     } else {
@@ -88,35 +91,47 @@ const SnippetEditor: React.FC = () => {
   };
 
   return (
-    <Container>
-      <Typography variant="h4">
+    <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
+      <Typography variant="h5" align="center" color="info.main" gutterBottom>
         {id ? "Edit Snippet" : "Create Snippet"}
       </Typography>
-      <TextField
-        label="Title"
-        fullWidth
-        margin="normal"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <FormControl fullWidth margin="normal">
-        <InputLabel>Language</InputLabel>
-        <Select
-          value={language}
-          label="Language"
-          onChange={(e) =>
-            setLanguage(e.target.value as "python" | "javascript")
-          }
-        >
-          <MenuItem value="python">Python</MenuItem>
-          <MenuItem value="javascript">JavaScript</MenuItem>
-        </Select>
-      </FormControl>
-      <div
-        style={{
-          height: "60vh",
+
+      {/* Row for Title and Language */}
+      <Grid container spacing={2} alignItems="center" sx={{ mb: 2, mt: 2 }}>
+        <Grid size={9}>
+          <TextField
+            label="Title"
+            fullWidth
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Grid>
+        <Grid size={3}>
+          <FormControl fullWidth>
+            <InputLabel>Language</InputLabel>
+            <Select
+              value={language}
+              label="Language"
+              onChange={(e) =>
+                setLanguage(e.target.value as "python" | "javascript")
+              }
+            >
+              <MenuItem value="python">Python</MenuItem>
+              <MenuItem value="javascript">JavaScript</MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+      </Grid>
+
+      {/* Code Editor */}
+      <Paper
+        elevation={3}
+        sx={{
+          borderRadius: 2,
           border: "1px solid #ccc",
-          marginBottom: "1rem",
+          height: "60vh",
+          mb: 3,
+          overflow: "hidden",
         }}
       >
         <MonacoEditor
@@ -124,34 +139,60 @@ const SnippetEditor: React.FC = () => {
           theme="vs-dark"
           value={code}
           onChange={setCode}
-          options={{ automaticLayout: true, minimap: { enabled: false } }}
+          options={{
+            automaticLayout: true,
+            minimap: { enabled: false },
+            fontSize: 16,
+          }}
         />
-      </div>
-      <Button variant="contained" color="primary" onClick={handleSave}>
-        Save Snippet
-      </Button>
-      <Button
-        variant="outlined"
-        color="secondary"
-        onClick={handleExecute}
-        style={{ marginLeft: "1rem" }}
-      >
-        Execute
-      </Button>
+      </Paper>
 
+      {/* Action Buttons */}
+      <Stack direction="row" spacing={2} justifyContent="center">
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<SaveIcon />}
+          onClick={handleSave}
+        >
+          Save Snippet
+        </Button>
+        <Button
+          variant="outlined"
+          color="secondary"
+          startIcon={<PlayArrowIcon />}
+          onClick={handleExecute}
+        >
+          Execute
+        </Button>
+      </Stack>
+
+      {/* Execution Result Dialog */}
       <Dialog
         open={openExec}
         onClose={() => setOpenExec(false)}
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Execution Result</DialogTitle>
+        <DialogTitle align="center" color="primary">
+          Execution Result
+        </DialogTitle>
         <DialogContent>
-          <pre style={{ whiteSpace: "pre-wrap" }}>
+          <Box
+            component="pre"
+            sx={{
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              fontFamily: "monospace",
+              backgroundColor: "#f5f5f5",
+              p: 2,
+              borderRadius: 1,
+            }}
+          >
             {execResult
               ? execResult.replace(/\\n/g, "\n").replace(/^"|"$/g, "")
               : ""}
-          </pre>
+          </Box>
         </DialogContent>
       </Dialog>
     </Container>
