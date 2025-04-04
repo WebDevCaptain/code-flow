@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../state/action-creators";
 import { RootState } from "../state/reducers";
-import { Container, TextField, Button, Typography } from "@mui/material";
+import { Container, TextField, Button, Typography, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
 
 const Login: React.FC = () => {
@@ -33,35 +33,48 @@ const Login: React.FC = () => {
   };
 
   return (
-    <Container maxWidth="sm">
-      <Typography variant="h4" gutterBottom>
-        Login
-      </Typography>
-      <form onSubmit={handleLogin}>
-        <TextField
-          label="Username"
-          fullWidth
-          margin="normal"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <TextField
-          label="Password"
-          type="password"
-          fullWidth
-          margin="normal"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {auth.error && <Typography color="error">{auth.error}</Typography>}
-        <Button variant="contained" color="primary" type="submit">
-          Login
-        </Button>
-      </form>
-      <Typography variant="body1">
-        Don't have an account? <Link to="/signup">Sign Up</Link>
-      </Typography>
-    </Container>
+    <Box
+      display="flex"
+      justifyContent="center"
+      alignItems="center"
+      height="100vh"
+    >
+      <Container maxWidth="sm">
+        <Typography variant="h4" gutterBottom align="center">
+          Login to CodeFlow
+        </Typography>
+        <form onSubmit={handleLogin}>
+          <TextField
+            label="Username"
+            fullWidth
+            margin="normal"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <TextField
+            label="Password"
+            type="password"
+            fullWidth
+            margin="normal"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {auth.error && <Typography color="error">{auth.error}</Typography>}
+          <Button
+            variant="contained"
+            fullWidth
+            color="primary"
+            type="submit"
+            sx={{ marginTop: "1rem" }}
+          >
+            Login
+          </Button>
+        </form>
+        <Typography variant="body1" marginTop={4}>
+          Don't have an account? <Link to="/signup">Sign Up</Link>
+        </Typography>
+      </Container>
+    </Box>
   );
 };
 
