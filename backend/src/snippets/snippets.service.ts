@@ -105,9 +105,10 @@ export class SnippetsService {
 
     // Check if it's the snippet owner or a collaborator
     if (
-      snippet.ownerId.toString() !== currentUserId
-      // &&
-      // !snippet.collaborators.includes(currentUserId)
+      snippet.ownerId.toString() !== currentUserId &&
+      !snippet.collaborators.some(
+        (collab) => collab.toString() === currentUserId,
+      )
     ) {
       throw new ForbiddenException(
         'You are not authorized to execute this snippet',
