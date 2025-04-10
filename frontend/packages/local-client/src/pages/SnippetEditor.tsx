@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Container,
   TextField,
-  Button,
   Typography,
   FormControl,
   InputLabel,
@@ -15,6 +14,7 @@ import {
   Paper,
   Stack,
   Box,
+  Button,
 } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
@@ -62,16 +62,32 @@ const SnippetEditor: React.FC = () => {
     }
   }, [currentSnippet, id]);
 
+  // Manual save handler for new snippets.
   const handleSave = async () => {
-    if (id) {
+    if (!id) {
+      // Create a new snippet and then navigate away.
+      await dispatch<any>(createSnippet({ title, content: code, language }));
+      navigate("/");
+    }
+  };
+
+  // Only auto-save for existing snippets.
+  const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
+  useEffect(() => {
+    if (!id) return; // Do not auto-save if the snippet is new
+
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = setTimeout(async () => {
+      // For an existing snippet, always update.
       await dispatch<any>(
         updateSnippet(id, { title, content: code, language }),
       );
-    } else {
-      await dispatch<any>(createSnippet({ title, content: code, language }));
-    }
-    navigate("/");
-  };
+    }, 1000);
+
+    return () => {
+      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    };
+  }, [title, code, language, dispatch, id]);
 
   const handleExecute = async () => {
     if (language === "python") {
@@ -79,10 +95,25 @@ const SnippetEditor: React.FC = () => {
       setExecResult(JSON.stringify(response.data.result, null, 2));
     } else {
       try {
-        // For JavaScript execution in the browser
-        // eslint-disable-next-line no-eval
+        // Intercept console.log and capture its output
+        let logOutput = "";
+        const originalConsoleLog = console.log;
+        console.log = (...args: any[]) => {
+          logOutput += args.join(" ") + "\n";
+          originalConsoleLog(...args);
+        };
+
         const result = eval(code);
-        setExecResult(String(result));
+        // Restore the original console.log
+        console.log = originalConsoleLog;
+
+        // If there was any console.log output, use it as the execution result;
+        // otherwise, use the evaluated result.
+        if (logOutput.trim().length > 0) {
+          setExecResult(logOutput);
+        } else {
+          setExecResult(String(result));
+        }
       } catch (err: any) {
         setExecResult(err.message);
       }
@@ -147,18 +178,22 @@ const SnippetEditor: React.FC = () => {
         />
       </Paper>
 
-      {/* Action Buttons */}
+      {/* Action Button for Execution */}
       <Stack direction="row" spacing={2} justifyContent="center">
+        {/* Only show save button for new snippets */}
+        {!id && (
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<SaveIcon />}
+            onClick={handleSave}
+          >
+            Save Snippet
+          </Button>
+        )}
+
         <Button
           variant="contained"
-          color="primary"
-          startIcon={<SaveIcon />}
-          onClick={handleSave}
-        >
-          Save Snippet
-        </Button>
-        <Button
-          variant="outlined"
           color="secondary"
           startIcon={<PlayArrowIcon />}
           onClick={handleExecute}
