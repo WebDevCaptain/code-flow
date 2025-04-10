@@ -14,6 +14,9 @@ export class Snippet {
   @Prop({ required: true })
   language: string; // e.g 'python' or 'javascript'
 
+  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  ownerId: Types.ObjectId;
+
   // Only these users can join a collaborative session for this snippet
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
   collaborators: Types.ObjectId[];

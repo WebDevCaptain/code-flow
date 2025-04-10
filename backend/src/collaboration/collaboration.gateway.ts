@@ -56,7 +56,7 @@ export class CollaborationGateway
   ) {
     const userId: string = client.user.sub;
     // Verify that the user is a collaborator on the snippet
-    const snippet = await this.snippetsService.findOne(data.snippetId);
+    const snippet = await this.snippetsService.findOne(data.snippetId, userId);
     if (!snippet.collaborators.some((collab) => collab.toString() === userId)) {
       client.emit('error', {
         message: 'Not authorized to join session for this snippet',
@@ -96,6 +96,7 @@ export class CollaborationGateway
     @MessageBody() data: { snippetId: string; update: string },
     @ConnectedSocket() client: Socket,
   ) {
+    const userId: string = client.user.sub;
     const snippetId = data.snippetId;
     // Apply the update to the Y.Doc.
     try {
@@ -108,7 +109,11 @@ export class CollaborationGateway
     // Retrieve the updated content from the Y.Doc.
     const newContent = this.crdtService.getCurrentContent(snippetId);
     // Update the snippet in MongoDB.
-    await this.snippetsService.update(snippetId, { content: newContent });
+    await this.snippetsService.update(
+      snippetId,
+      { content: newContent },
+      userId,
+    );
     // Broadcast the update to all clients in the room except the sender.
     client.to(snippetId).emit('sessionUpdate', { update: data.update });
   }

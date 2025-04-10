@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Snippet, SnippetDocument } from './schemas/snippet.schema';
@@ -24,14 +28,30 @@ export class SnippetsService {
     return createdSnippet.save();
   }
 
-  async findAll(): Promise<Snippet[]> {
-    return this.snippetModel.find().exec();
+  async findAll(
+    ownerId: string,
+    title: string,
+    page: number,
+    limit: number,
+  ): Promise<Snippet[]> {
+    const query: any = { ownerId };
+    if (title) {
+      query.title = { $regex: title, $options: 'i' }; // case-insensitive search
+    }
+    const skip = (page - 1) * limit;
+
+    return this.snippetModel.find(query).skip(skip).limit(limit).exec();
   }
 
-  async findOne(id: string): Promise<Snippet> {
+  async findOne(id: string, currentUserId: string): Promise<Snippet> {
     const snippet = await this.snippetModel.findById(id).exec();
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
+    }
+    if (snippet.ownerId.toString() !== currentUserId) {
+      throw new ForbiddenException(
+        'You are not authorized to access this snippet',
+      );
     }
     return snippet;
   }
@@ -39,7 +59,17 @@ export class SnippetsService {
   async update(
     id: string,
     updateSnippetDto: UpdateSnippetDto,
+    currentUserId: string,
   ): Promise<Snippet> {
+    const snippet = await this.snippetModel.findById(id).exec();
+    if (!snippet) {
+      throw new NotFoundException(`Snippet with id ${id} not found`);
+    }
+    if (snippet.ownerId.toString() !== currentUserId) {
+      throw new ForbiddenException(
+        'You are not authorized to update this snippet',
+      );
+    }
     const updatedSnippet = await this.snippetModel
       .findByIdAndUpdate(id, updateSnippetDto, { new: true })
       .exec();
@@ -49,7 +79,16 @@ export class SnippetsService {
     return updatedSnippet;
   }
 
-  async delete(id: string): Promise<Snippet> {
+  async delete(id: string, currentUserId: string): Promise<Snippet> {
+    const snippet = await this.snippetModel.findById(id).exec();
+    if (!snippet) {
+      throw new NotFoundException(`Snippet with id ${id} not found`);
+    }
+    if (snippet.ownerId.toString() !== currentUserId) {
+      throw new ForbiddenException(
+        'You are not authorized to delete this snippet',
+      );
+    }
     const deletedSnippet = await this.snippetModel.findByIdAndDelete(id).exec();
     if (!deletedSnippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
@@ -61,8 +100,20 @@ export class SnippetsService {
     return deletedSnippet;
   }
 
-  async execute(id: string) {
-    const snippet = await this.findOne(id);
+  async execute(id: string, currentUserId: string): Promise<ExecutionResult> {
+    const snippet = await this.findOne(id, currentUserId);
+
+    // Check if it's the snippet owner or a collaborator
+    if (
+      snippet.ownerId.toString() !== currentUserId
+      // &&
+      // !snippet.collaborators.includes(currentUserId)
+    ) {
+      throw new ForbiddenException(
+        'You are not authorized to execute this snippet',
+      );
+    }
+
     const executionOutcome = await this.executionService.executePythonCode(
       snippet.content,
     );

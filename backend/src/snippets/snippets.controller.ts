@@ -7,6 +7,8 @@ import {
   Put,
   Delete,
   UseGuards,
+  Request,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SnippetsService } from './snippets.service';
@@ -29,7 +31,11 @@ export class SnippetsController {
     description: 'The snippet has been successfully created.',
     type: Snippet,
   })
-  async create(@Body() createSnippetDto: CreateSnippetDto): Promise<Snippet> {
+  async create(
+    @Request() req,
+    @Body() createSnippetDto: CreateSnippetDto,
+  ): Promise<Snippet> {
+    createSnippetDto.ownerId = req.user.userId as string;
     return this.snippetsService.create(createSnippetDto);
   }
 
@@ -40,8 +46,23 @@ export class SnippetsController {
     description: 'Return all snippets.',
     type: [Snippet],
   })
-  async findAll(): Promise<Snippet[]> {
-    return this.snippetsService.findAll();
+  async findAll(
+    @Request() req,
+    @Query('title') title: string,
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+  ): Promise<Snippet[]> {
+    // console.log(`User: ${JSON.stringify(req.user)}`);
+    const pageNum = page ? parseInt(page, 10) : 1;
+    const limitNum = limit ? parseInt(limit, 10) : 10;
+
+    return this.snippetsService.findAll(
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      req.user.userId as string,
+      title,
+      pageNum,
+      limitNum,
+    );
   }
 
   @Get(':id')
@@ -51,8 +72,8 @@ export class SnippetsController {
     description: 'Return the snippet.',
     type: Snippet,
   })
-  async findOne(@Param('id') id: string): Promise<Snippet> {
-    return this.snippetsService.findOne(id);
+  async findOne(@Param('id') id: string, @Request() req): Promise<Snippet> {
+    return this.snippetsService.findOne(id, req.user.userId);
   }
 
   @Put(':id')
@@ -65,8 +86,10 @@ export class SnippetsController {
   async update(
     @Param('id') id: string,
     @Body() updateSnippetDto: UpdateSnippetDto,
+    @Request() req,
   ): Promise<Snippet> {
-    return this.snippetsService.update(id, updateSnippetDto);
+    updateSnippetDto.ownerId = req.user.userId as string;
+    return this.snippetsService.update(id, updateSnippetDto, req.user.userId);
   }
 
   @Delete(':id')
@@ -76,8 +99,8 @@ export class SnippetsController {
     description: 'The snippet has been successfully deleted.',
     type: Snippet,
   })
-  async delete(@Param('id') id: string): Promise<Snippet> {
-    return this.snippetsService.delete(id);
+  async delete(@Param('id') id: string, @Request() req): Promise<Snippet> {
+    return this.snippetsService.delete(id, req.user.userId);
   }
 
   @Post(':id/execute')
@@ -87,7 +110,10 @@ export class SnippetsController {
     description: 'The execution result of the snippet.',
     type: ExecutionResult,
   })
-  async execute(@Param('id') id: string) {
-    return this.snippetsService.execute(id);
+  async execute(
+    @Param('id') id: string,
+    @Request() req,
+  ): Promise<ExecutionResult> {
+    return this.snippetsService.execute(id, req.user.userId);
   }
 }

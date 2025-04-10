@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateSnippetDto {
   @ApiProperty({ description: 'Title of the code snippet' })
@@ -19,4 +19,7 @@ export class CreateSnippetDto {
 
   @ApiProperty({ description: 'Collaborators', default: [] })
   collaborators: string[];
+
+  @IsOptional()
+  ownerId: string;
 }
