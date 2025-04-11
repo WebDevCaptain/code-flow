@@ -169,20 +169,46 @@ export const logout = () => (dispatch: Dispatch<Action>) => {
 };
 
 // <---- Snippet Actions ---->
-export const fetchSnippets = () => async (dispatch: Dispatch<Action>) => {
-  try {
-    const response = await api.get("/snippets");
-    dispatch({
-      type: ActionType.FETCH_SNIPPETS_SUCCESS,
-      payload: response.data,
-    });
-  } catch (error: any) {
-    dispatch({
-      type: ActionType.FETCH_SNIPPETS_FAILURE,
-      payload: error.response.data.message,
-    });
-  }
-};
+export const fetchSnippets =
+  (
+    searchTerm: string = "",
+    collaboratorOnly: boolean = false,
+    page: number = 1,
+    limit: number = 15,
+    reset: boolean = true,
+  ) =>
+  async (dispatch: Dispatch<Action>) => {
+    try {
+      const response = await api.get("/snippets", {
+        params: {
+          title: searchTerm,
+          collaboratorOnly,
+          page,
+          limit,
+        },
+      });
+
+      // Simulate a 5 sec delay
+      // await new Promise((resolve) => setTimeout(resolve, 5000));
+
+      if (reset) {
+        dispatch({
+          type: ActionType.FETCH_SNIPPETS_RESET,
+          payload: response.data,
+        });
+      } else {
+        dispatch({
+          type: ActionType.FETCH_SNIPPETS_SUCCESS,
+          payload: response.data,
+        });
+      }
+    } catch (error: any) {
+      dispatch({
+        type: ActionType.FETCH_SNIPPETS_FAILURE,
+        payload: error.response.data.message,
+      });
+    }
+  };
 
 export const fetchSnippet =
   (id: string) => async (dispatch: Dispatch<Action>) => {

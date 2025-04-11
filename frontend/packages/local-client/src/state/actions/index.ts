@@ -91,7 +91,18 @@ export interface LogoutAction {
 
 export interface FetchSnippetsSucessAction {
   type: ActionType.FETCH_SNIPPETS_SUCCESS;
-  payload: Snippet[];
+  payload: {
+    snippets: Snippet[];
+    totalCount: number;
+  };
+}
+
+export interface FetchSnippetsResetAction {
+  type: ActionType.FETCH_SNIPPETS_RESET;
+  payload: {
+    snippets: Snippet[];
+    totalCount: number;
+  };
 }
 
 export interface FetchSnippetsFailureAction {
@@ -124,6 +135,7 @@ export type Action =
   | LoginFailureAction
   | LogoutAction
   | FetchSnippetsSucessAction
+  | FetchSnippetsResetAction
   | FetchSnippetsFailureAction
   | FetchSnippetSuccessAction
   | FetchSnippetFailureAction;

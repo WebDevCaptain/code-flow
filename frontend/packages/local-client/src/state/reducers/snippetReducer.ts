@@ -13,6 +13,7 @@ export interface SnippetState {
   snippets: Snippet[];
   currentSnippet?: Snippet;
   error?: string;
+  totalCount?: number;
 }
 
 const initialState: SnippetState = {
@@ -22,7 +23,25 @@ const initialState: SnippetState = {
 const snippetReducer = (state = initialState, action: Action): SnippetState => {
   switch (action.type) {
     case ActionType.FETCH_SNIPPETS_SUCCESS:
-      return { ...state, snippets: action.payload };
+      return {
+        ...state,
+        snippets: [
+          ...state.snippets,
+          ...action.payload.snippets.filter(
+            (snippet) =>
+              !state.snippets.some(
+                (existingSnippet) => existingSnippet._id === snippet._id,
+              ),
+          ),
+        ],
+        totalCount: action.payload.totalCount,
+      };
+    case ActionType.FETCH_SNIPPETS_RESET:
+      return {
+        ...state,
+        snippets: action.payload.snippets,
+        totalCount: action.payload.totalCount,
+      };
     case ActionType.FETCH_SNIPPETS_FAILURE:
       return { ...state, error: action.payload };
     case ActionType.FETCH_SNIPPET_SUCCESS:

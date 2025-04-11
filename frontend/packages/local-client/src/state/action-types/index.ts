@@ -14,6 +14,7 @@ export enum ActionType {
   LOGOUT = "logout",
   FETCH_SNIPPETS_SUCCESS = "fetch_snippets_success",
   FETCH_SNIPPETS_FAILURE = "fetch_snippets_failure",
+  FETCH_SNIPPETS_RESET = "fetch_snippet_reset",
   FETCH_SNIPPET_SUCCESS = "fetch_snippet_success",
   FETCH_SNIPPET_FAILURE = "fetch_snippet_failure",
 }

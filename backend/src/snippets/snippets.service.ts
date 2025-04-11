@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   NotFoundException,
@@ -33,14 +35,40 @@ export class SnippetsService {
     title: string,
     page: number,
     limit: number,
-  ): Promise<Snippet[]> {
-    const query: any = { ownerId };
+    collaboratorOnly?: boolean,
+  ): Promise<{
+    snippets: Snippet[];
+    totalCount: number;
+  }> {
+    let query: any;
+
+    if (collaboratorOnly) {
+      // Only list snippets where the user is added as a collaborator (and not necessarily the owner).
+      query = { collaborators: ownerId };
+    } else {
+      // Default: list snippets where the user is the owner
+      query = {
+        ownerId,
+      };
+    }
+
     if (title) {
       query.title = { $regex: title, $options: 'i' }; // case-insensitive search
     }
     const skip = (page - 1) * limit;
 
-    return this.snippetModel.find(query).skip(skip).limit(limit).exec();
+    const snippets = await this.snippetModel
+      .find(query)
+      .skip(skip)
+      .limit(limit)
+      .exec();
+
+    const totalCount = await this.snippetModel.countDocuments(query);
+
+    return {
+      snippets,
+      totalCount,
+    };
   }
 
   async findOne(id: string, currentUserId: string): Promise<Snippet> {

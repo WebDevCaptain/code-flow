@@ -51,10 +51,16 @@ export class SnippetsController {
     @Query('title') title: string,
     @Query('page') page: string,
     @Query('limit') limit: string,
-  ): Promise<Snippet[]> {
+    @Query('collaboratorOnly') collaboratorOnly: string,
+  ): Promise<{
+    snippets: Snippet[];
+    totalCount: number;
+  }> {
     // console.log(`User: ${JSON.stringify(req.user)}`);
     const pageNum = page ? parseInt(page, 10) : 1;
     const limitNum = limit ? parseInt(limit, 10) : 10;
+
+    const collaboratorOnlyFlag = collaboratorOnly === 'true';
 
     return this.snippetsService.findAll(
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -62,6 +68,7 @@ export class SnippetsController {
       title,
       pageNum,
       limitNum,
+      collaboratorOnlyFlag,
     );
   }
 
