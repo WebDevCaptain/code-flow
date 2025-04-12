@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // import axios from "axios";
 import { Dispatch } from "redux";
 import { AppDispatch } from "../dispatch";
@@ -133,12 +134,13 @@ export const login =
   async (dispatch: Dispatch<Action>) => {
     try {
       const response = await api.post("/auth/login", { username, password });
-      const { access_token } = response.data;
+      const { access_token, userId } = response.data;
       // decode user info if needed
       localStorage.setItem("access_token", access_token);
+      localStorage.setItem("userId", userId);
       dispatch({
         type: ActionType.LOGIN_SUCCESS,
-        payload: { user: { username }, token: access_token },
+        payload: { user: { username }, token: access_token, userId },
       });
     } catch (error: any) {
       dispatch({
@@ -165,6 +167,7 @@ export const signup =
 
 export const logout = () => (dispatch: Dispatch<Action>) => {
   localStorage.removeItem("access_token");
+  localStorage.removeItem("userId");
   dispatch({ type: ActionType.LOGOUT });
 };
 

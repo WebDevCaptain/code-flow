@@ -77,6 +77,7 @@ export interface LoginSuccessAction {
       username: string;
     };
     token: string;
+    userId: string;
   };
 }
 

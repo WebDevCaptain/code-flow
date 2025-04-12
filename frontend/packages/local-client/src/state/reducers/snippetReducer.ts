@@ -6,7 +6,7 @@ export interface Snippet {
   title: string;
   content: string;
   language: string;
-  // add other fields later (if need be)
+  ownerId: string;
 }
 
 export interface SnippetState {

@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import DeleteIcon from "@mui/icons-material/Delete";
 import MonacoEditor from "react-monaco-editor";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,6 +26,7 @@ import {
   createSnippet,
   updateSnippet,
   fetchSnippet,
+  deleteSnippet,
 } from "../state/action-creators";
 import { RootState } from "../state/reducers";
 import api from "../api/api";
@@ -45,6 +47,7 @@ const SnippetEditor: React.FC = () => {
   const currentSnippet = useSelector(
     (state: RootState) => state.snippet.currentSnippet,
   );
+  const currentUser = useSelector((state: RootState) => state.auth.userId);
 
   // When component mounts, if an id is present, fetch the snippet
   useEffect(() => {
@@ -119,6 +122,14 @@ const SnippetEditor: React.FC = () => {
       }
     }
     setOpenExec(true);
+  };
+
+  const handleDelete = async () => {
+    // Prompt for confirmation before deletion
+    if (window.confirm("Are you sure you want to delete this snippet?")) {
+      await dispatch<any>(deleteSnippet(id as string));
+      navigate("/"); // Redirect back to the snippet listing page
+    }
   };
 
   return (
@@ -200,6 +211,21 @@ const SnippetEditor: React.FC = () => {
         >
           Execute
         </Button>
+
+        {id &&
+          currentSnippet &&
+          currentUser &&
+          // Check that the logged-in user is the owner
+          currentSnippet.ownerId === currentUser && (
+            <Button
+              variant="contained"
+              endIcon={<DeleteIcon />}
+              color="error"
+              onClick={handleDelete}
+            >
+              Delete Snippet
+            </Button>
+          )}
       </Stack>
 
       {/* Execution Result Dialog */}

@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { fetchSnippets } from "../state/action-creators"; // Adjust path as needed
+import { fetchSnippets } from "../state/action-creators";
 import { RootState } from "../state/reducers";
 import SnippetCard from "../components/SnippetCard";
 
