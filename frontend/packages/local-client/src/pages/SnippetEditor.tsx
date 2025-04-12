@@ -22,6 +22,9 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import MonacoEditor from "react-monaco-editor";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+
+import CollaboratorDialog from "../components/CollaboratorsDialog";
+
 import {
   createSnippet,
   updateSnippet,
@@ -42,6 +45,7 @@ const SnippetEditor: React.FC = () => {
   const [code, setCode] = useState("");
   const [execResult, setExecResult] = useState<string | null>(null);
   const [openExec, setOpenExec] = useState(false);
+  const [collabDialogOpen, setCollabDialogOpen] = useState(false);
 
   // Get current snippet from Redux store
   const currentSnippet = useSelector(
@@ -226,6 +230,16 @@ const SnippetEditor: React.FC = () => {
               Delete Snippet
             </Button>
           )}
+
+        {id && currentSnippet && (
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => setCollabDialogOpen(true)}
+          >
+            Manage Collaborators
+          </Button>
+        )}
       </Stack>
 
       {/* Execution Result Dialog */}
@@ -256,6 +270,15 @@ const SnippetEditor: React.FC = () => {
           </Box>
         </DialogContent>
       </Dialog>
+
+      <CollaboratorDialog
+        open={collabDialogOpen}
+        onClose={() => setCollabDialogOpen(false)}
+        snippetId={id as string}
+        currentCollaborators={
+          currentSnippet ? currentSnippet.collaborators : []
+        }
+      />
     </Container>
   );
 };

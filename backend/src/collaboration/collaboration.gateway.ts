@@ -55,12 +55,18 @@ export class CollaborationGateway
     @ConnectedSocket() client: Socket,
   ) {
     const userId: string = client.user.sub;
-    // Verify that the user is a collaborator on the snippet
+    // Verify that the user is a collaborator on the snippet or the owner.
     const snippet = await this.snippetsService.findOne(data.snippetId, userId);
-    if (!snippet.collaborators.some((collab) => collab.toString() === userId)) {
+    if (
+      !snippet.collaborators.some(
+        (collab) => collab._id.toString() === userId,
+      ) &&
+      snippet.ownerId.toString() !== userId
+    ) {
       client.emit('error', {
         message: 'Not authorized to join session for this snippet',
       });
+      console.error('Not authorized to join session for this snippet');
       client.disconnect();
       return;
     }

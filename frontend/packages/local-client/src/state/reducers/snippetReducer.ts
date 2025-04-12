@@ -7,6 +7,7 @@ export interface Snippet {
   content: string;
   language: string;
   ownerId: string;
+  collaborators: string[];
 }
 
 export interface SnippetState {
@@ -36,18 +37,35 @@ const snippetReducer = (state = initialState, action: Action): SnippetState => {
         ],
         totalCount: action.payload.totalCount,
       };
+
     case ActionType.FETCH_SNIPPETS_RESET:
       return {
         ...state,
         snippets: action.payload.snippets,
         totalCount: action.payload.totalCount,
       };
+
     case ActionType.FETCH_SNIPPETS_FAILURE:
       return { ...state, error: action.payload };
+
     case ActionType.FETCH_SNIPPET_SUCCESS:
       return { ...state, currentSnippet: action.payload };
+
     case ActionType.FETCH_SNIPPET_FAILURE:
       return { ...state, error: action.payload };
+
+    case ActionType.ADD_COLLABORATOR_SUCCESS:
+      return {
+        ...state,
+        currentSnippet: action.payload,
+      };
+
+    case ActionType.REMOVE_COLLABORATOR_SUCCESS:
+      return {
+        ...state,
+        currentSnippet: action.payload,
+      };
+
     default:
       return state;
   }

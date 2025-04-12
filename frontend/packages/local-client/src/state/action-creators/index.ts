@@ -268,3 +268,39 @@ export const executeSnippet = (id: string) => async () => {
     console.error(error);
   }
 };
+
+// <---- Collaborator Actions ---->
+// Add collaborator: expects snippetId and collaborator username.
+export const addCollaborator =
+  (snippetId: string, username: string) => async (dispatch: any) => {
+    try {
+      const response = await api.post(`/snippets/${snippetId}/collaborators`, {
+        username,
+      });
+      dispatch({
+        type: ActionType.ADD_COLLABORATOR_SUCCESS,
+        payload: response.data, // response data should include the updated snippet with collaborators
+      });
+      return response.data;
+    } catch (error) {
+      console.error(error);
+      // Handle error appropriately (e.g., dispatch error action)
+    }
+  };
+
+// Remove collaborator: expects snippetId and collaborator username.
+export const removeCollaborator =
+  (snippetId: string, username: string) => async (dispatch: any) => {
+    try {
+      const response = await api.delete(
+        `/snippets/${snippetId}/collaborators/${username}`,
+      );
+      dispatch({
+        type: ActionType.REMOVE_COLLABORATOR_SUCCESS,
+        payload: response.data,
+      });
+      return response.data;
+    } catch (error) {
+      console.error(error);
+    }
+  };

@@ -17,8 +17,8 @@ export class CreateSnippetDto {
   @IsString()
   language: string;
 
-  @ApiProperty({ description: 'Collaborators', default: [] })
-  collaborators: string[];
+  // @ApiProperty({ description: 'Collaborators', default: [] })
+  // collaborators: string[];
 
   @IsOptional()
   ownerId: string;

@@ -121,6 +121,16 @@ export interface FetchSnippetFailureAction {
   payload: string;
 }
 
+export interface AddCollaboratorAction {
+  type: ActionType.ADD_COLLABORATOR_SUCCESS;
+  payload: Snippet;
+}
+
+export interface RemoveCollaboratorAction {
+  type: ActionType.REMOVE_COLLABORATOR_SUCCESS;
+  payload: Snippet;
+}
+
 export type Action =
   | MoveCellAction
   | DeleteCellAction
@@ -139,4 +149,6 @@ export type Action =
   | FetchSnippetsResetAction
   | FetchSnippetsFailureAction
   | FetchSnippetSuccessAction
-  | FetchSnippetFailureAction;
+  | FetchSnippetFailureAction
+  | AddCollaboratorAction
+  | RemoveCollaboratorAction;

@@ -17,4 +17,6 @@ export enum ActionType {
   FETCH_SNIPPETS_RESET = "fetch_snippet_reset",
   FETCH_SNIPPET_SUCCESS = "fetch_snippet_success",
   FETCH_SNIPPET_FAILURE = "fetch_snippet_failure",
+  ADD_COLLABORATOR_SUCCESS = "add_collaborator_success",
+  REMOVE_COLLABORATOR_SUCCESS = "remove_collaborator_success",
 }

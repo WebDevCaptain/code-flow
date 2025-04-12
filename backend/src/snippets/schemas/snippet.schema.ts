@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
+import { User, UserDocument } from 'src/users/schemas/user.schema';
 
 export type SnippetDocument = Snippet & Document;
 
@@ -14,12 +15,17 @@ export class Snippet {
   @Prop({ required: true })
   language: string; // e.g 'python' or 'javascript'
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   ownerId: Types.ObjectId;
 
   // Only these users can join a collaborative session for this snippet
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
-  collaborators: Types.ObjectId[];
+  @Prop({
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: User.name }],
+    default: [],
+  })
+  collaborators: UserDocument[];
 }
 
 export const SnippetSchema = SchemaFactory.createForClass(Snippet);
+
+SnippetSchema.index({ collaborators: 1 });

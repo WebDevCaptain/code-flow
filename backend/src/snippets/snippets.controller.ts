@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import {
   Controller,
   Get,
@@ -17,6 +19,7 @@ import { UpdateSnippetDto } from './dto/update-snippet.dto';
 import { Snippet } from './schemas/snippet.schema';
 import { ExecutionResult } from './schemas/execution-result.schema';
 import { AuthGuard } from '@nestjs/passport';
+import { CollaboratorDto } from './dto/collaborator.dto';
 
 @ApiTags('snippets')
 @UseGuards(AuthGuard('jwt'))
@@ -122,5 +125,33 @@ export class SnippetsController {
     @Request() req,
   ): Promise<ExecutionResult> {
     return this.snippetsService.execute(id, req.user.userId);
+  }
+
+  @Post(':id/collaborators')
+  @ApiOperation({ summary: 'Add a collaborator to a snippet by username' })
+  addCollaborator(
+    @Param('id') snippetId: string,
+    @Body() collaboratorDto: CollaboratorDto,
+    @Request() req,
+  ): Promise<Snippet> {
+    return this.snippetsService.addCollaborator(
+      snippetId,
+      req.user.userId,
+      collaboratorDto.username,
+    );
+  }
+
+  @Delete(':id/collaborators/:username')
+  @ApiOperation({ summary: 'Remove a collaborator from a snippet by username' })
+  removeCollaborator(
+    @Param('id') snippetId: string,
+    @Param('username') collaboratorUsername: string,
+    @Request() req,
+  ): Promise<Snippet> {
+    return this.snippetsService.removeCollaborator(
+      snippetId,
+      req.user.userId,
+      collaboratorUsername,
+    );
   }
 }

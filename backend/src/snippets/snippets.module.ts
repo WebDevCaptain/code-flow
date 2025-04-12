@@ -8,6 +8,7 @@ import {
   ExecutionResultSchema,
 } from './schemas/execution-result.schema';
 import { ExecutionService } from 'src/execution/execution.service';
+import { UsersModule } from 'src/users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ExecutionService } from 'src/execution/execution.service';
         schema: ExecutionResultSchema,
       },
     ]),
+    UsersModule,
   ],
   controllers: [SnippetsController],
   providers: [SnippetsService, ExecutionService],

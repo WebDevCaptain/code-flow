@@ -15,6 +15,7 @@ import {
 import { CreateSnippetDto } from './dto/create-snippet.dto';
 import { UpdateSnippetDto } from './dto/update-snippet.dto';
 import { ExecutionService } from '../execution/execution.service';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class SnippetsService {
@@ -23,6 +24,7 @@ export class SnippetsService {
     @InjectModel(ExecutionResult.name)
     private executionResultModel: Model<ExecutionResultDocument>,
     private executionService: ExecutionService,
+    private usersService: UsersService,
   ) {}
 
   async create(createSnippetDto: CreateSnippetDto): Promise<Snippet> {
@@ -59,6 +61,7 @@ export class SnippetsService {
 
     const snippets = await this.snippetModel
       .find(query)
+      .populate('collaborators', 'username')
       .skip(skip)
       .limit(limit)
       .exec();
@@ -72,15 +75,26 @@ export class SnippetsService {
   }
 
   async findOne(id: string, currentUserId: string): Promise<Snippet> {
-    const snippet = await this.snippetModel.findById(id).exec();
+    const snippet = await this.snippetModel
+      .findById(id)
+      .populate('collaborators', 'username')
+      .exec();
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
-    if (snippet.ownerId.toString() !== currentUserId) {
+    if (
+      snippet.ownerId.toString() !== currentUserId &&
+      !snippet.collaborators.some(
+        (collab) => collab._id.toString() === currentUserId,
+      )
+    ) {
       throw new ForbiddenException(
         'You are not authorized to access this snippet',
       );
     }
+
+    // console.log(JSON.stringify(snippet));
+
     return snippet;
   }
 
@@ -93,7 +107,12 @@ export class SnippetsService {
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
-    if (snippet.ownerId.toString() !== currentUserId) {
+    if (
+      snippet.ownerId.toString() !== currentUserId &&
+      !snippet.collaborators.some(
+        (collab) => collab._id.toString() === currentUserId,
+      )
+    ) {
       throw new ForbiddenException(
         'You are not authorized to update this snippet',
       );
@@ -161,5 +180,87 @@ export class SnippetsService {
       )
       .exec();
     return executionResult;
+  }
+
+  async addCollaborator(
+    snippetId: string,
+    currentUserId: string,
+    collaboratorUsername: string,
+  ): Promise<Snippet> {
+    // Retrieve snippet first.
+    const snippet = await this.snippetModel.findById(snippetId).exec();
+    if (!snippet) {
+      throw new NotFoundException(`Snippet with id ${snippetId} not found`);
+    }
+    // Authorization: allow add only if currentUser is owner or already a collaborator.
+    if (
+      snippet.ownerId.toString() !== currentUserId &&
+      !snippet.collaborators.map((c) => c.toString()).includes(currentUserId)
+    ) {
+      throw new ForbiddenException(
+        'You are not authorized to add collaborators to this snippet',
+      );
+    }
+    // Find the user by username (assume you have a User model available, or delegate to UsersService)
+    // For example, if you inject the UsersService:
+    const userToAdd =
+      await this.usersService.findByUsername(collaboratorUsername);
+    if (!userToAdd) {
+      throw new NotFoundException(
+        `User with username ${collaboratorUsername} not found`,
+      );
+    }
+    // // Prevent adding the owner as a collaborator.
+    // if (snippet.ownerId.toString() === userToAdd._id.toString()) {
+    //   throw new ForbiddenException('Owner cannot be added as a collaborator');
+    // }
+    // Check for duplicates.
+    if (
+      !snippet.collaborators
+        .map((c) => c.toString())
+        .includes(userToAdd._id.toString())
+    ) {
+      snippet.collaborators.push(userToAdd);
+      await snippet.save();
+    }
+    return snippet.populate('collaborators', 'username');
+  }
+
+  async removeCollaborator(
+    snippetId: string,
+    currentUserId: string,
+    collaboratorUsername: string,
+  ): Promise<Snippet> {
+    const snippet = await this.snippetModel.findById(snippetId).exec();
+    if (!snippet) {
+      throw new NotFoundException(`Snippet with id ${snippetId} not found`);
+    }
+    // Authorization: allow removal if currentUser is owner or collaborator.
+    if (
+      snippet.ownerId.toString() !== currentUserId &&
+      !snippet.collaborators.map((c) => c.toString()).includes(currentUserId)
+    ) {
+      throw new ForbiddenException(
+        'You are not authorized to remove collaborators from this snippet',
+      );
+    }
+    // Find user by username.
+    const userToRemove =
+      await this.usersService.findByUsername(collaboratorUsername);
+    if (!userToRemove) {
+      throw new NotFoundException(
+        `User with username ${collaboratorUsername} not found`,
+      );
+    }
+    // Owner cannot be removed.
+    if (snippet.ownerId.toString() === userToRemove._id.toString()) {
+      throw new ForbiddenException('Cannot remove the snippet owner');
+    }
+    // Remove collaborator from snippet
+    snippet.collaborators = snippet.collaborators.filter(
+      (c) => c.toString() !== userToRemove._id.toString(),
+    );
+    await snippet.save();
+    return snippet.populate('collaborators', 'username');
   }
 }
