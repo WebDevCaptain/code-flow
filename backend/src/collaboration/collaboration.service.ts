@@ -20,8 +20,11 @@ export class CollaborationService {
     // Ensure only one active session per snippet (endedAt is null)
     let session = await this.sessionModel.findOne({ snippetId, endedAt: null });
     if (!session) {
-      session = new this.sessionModel({ snippetId, participants: [userId] });
-      await session.save();
+      // session = new this.sessionModel({ snippetId, participants: [userId] });
+      session = await this.sessionModel.create({
+        snippetId,
+        participants: [userId],
+      });
     } else {
       // Add participant if not already added
       if (!session.participants.some((p) => p.toString() === userId)) {
