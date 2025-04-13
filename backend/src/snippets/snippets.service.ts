@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   NotFoundException,
@@ -15,7 +13,7 @@ import {
 import { CreateSnippetDto } from './dto/create-snippet.dto';
 import { UpdateSnippetDto } from './dto/update-snippet.dto';
 import { ExecutionService } from '../execution/execution.service';
-import { UsersService } from 'src/users/users.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class SnippetsService {
@@ -28,8 +26,8 @@ export class SnippetsService {
   ) {}
 
   async create(createSnippetDto: CreateSnippetDto): Promise<Snippet> {
-    const createdSnippet = new this.snippetModel(createSnippetDto);
-    return createdSnippet.save();
+    const createdSnippet = await this.snippetModel.create(createSnippetDto);
+    return createdSnippet;
   }
 
   async findAll(
@@ -42,7 +40,11 @@ export class SnippetsService {
     snippets: Snippet[];
     totalCount: number;
   }> {
-    let query: any;
+    let query: {
+      ownerId?: string;
+      collaborators?: string;
+      title?: { $regex: string; $options: string };
+    };
 
     if (collaboratorOnly) {
       // Only list snippets where the user is added as a collaborator (and not necessarily the owner).
@@ -154,7 +156,7 @@ export class SnippetsService {
     if (
       snippet.ownerId.toString() !== currentUserId &&
       !snippet.collaborators.some(
-        (collab) => collab.toString() === currentUserId,
+        (collab) => collab._id.toString() === currentUserId,
       )
     ) {
       throw new ForbiddenException(
@@ -188,14 +190,19 @@ export class SnippetsService {
     collaboratorUsername: string,
   ): Promise<Snippet> {
     // Retrieve snippet first.
-    const snippet = await this.snippetModel.findById(snippetId).exec();
+    const snippet = await this.snippetModel
+      .findById(snippetId)
+      .populate('collaborators', 'username')
+      .exec();
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${snippetId} not found`);
     }
     // Authorization: allow add only if currentUser is owner or already a collaborator.
     if (
       snippet.ownerId.toString() !== currentUserId &&
-      !snippet.collaborators.map((c) => c.toString()).includes(currentUserId)
+      !snippet.collaborators
+        .map((c) => c._id.toString())
+        .includes(currentUserId)
     ) {
       throw new ForbiddenException(
         'You are not authorized to add collaborators to this snippet',
@@ -217,13 +224,13 @@ export class SnippetsService {
     // Check for duplicates.
     if (
       !snippet.collaborators
-        .map((c) => c.toString())
+        .map((c) => c._id.toString())
         .includes(userToAdd._id.toString())
     ) {
       snippet.collaborators.push(userToAdd);
       await snippet.save();
     }
-    return snippet.populate('collaborators', 'username');
+    return this.findOne(snippetId, currentUserId);
   }
 
   async removeCollaborator(
@@ -231,14 +238,19 @@ export class SnippetsService {
     currentUserId: string,
     collaboratorUsername: string,
   ): Promise<Snippet> {
-    const snippet = await this.snippetModel.findById(snippetId).exec();
+    const snippet = await this.snippetModel
+      .findById(snippetId)
+      .populate('collaborators', 'username')
+      .exec();
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${snippetId} not found`);
     }
     // Authorization: allow removal if currentUser is owner or collaborator.
     if (
       snippet.ownerId.toString() !== currentUserId &&
-      !snippet.collaborators.map((c) => c.toString()).includes(currentUserId)
+      !snippet.collaborators
+        .map((c) => c._id.toString())
+        .includes(currentUserId)
     ) {
       throw new ForbiddenException(
         'You are not authorized to remove collaborators from this snippet',
@@ -258,9 +270,9 @@ export class SnippetsService {
     }
     // Remove collaborator from snippet
     snippet.collaborators = snippet.collaborators.filter(
-      (c) => c.toString() !== userToRemove._id.toString(),
+      (c) => c._id.toString() !== userToRemove._id.toString(),
     );
     await snippet.save();
-    return snippet.populate('collaborators', 'username');
+    return this.findOne(snippetId, currentUserId);
   }
 }
