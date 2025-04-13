@@ -21,13 +21,13 @@ export class UsersService {
     }
     const saltRounds = 10;
     const passwordHash = await bcrypt.hash(password, saltRounds);
-    const createdUser = new this.userModel({
+    const createdUser = await this.userModel.create({
       username,
       email,
       passwordHash,
       role: 'editor',
     });
-    return createdUser.save();
+    return createdUser;
   }
 
   async findByUsername(username: string): Promise<UserDocument | null> {
