@@ -19,7 +19,7 @@ import { SnippetsService } from '../snippets/snippets.service';
 // Extend Socket type to include user info
 declare module 'socket.io' {
   interface Socket {
-    user: { sub: string };
+    user: { userId: string };
   }
 }
 
@@ -54,7 +54,7 @@ export class CollaborationGateway
     @MessageBody() data: { snippetId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const userId: string = client.user.sub;
+    const userId: string = client.user.userId;
     // Verify that the user is a collaborator on the snippet or the owner.
     const snippet = await this.snippetsService.findOne(data.snippetId, userId);
     if (
@@ -102,7 +102,7 @@ export class CollaborationGateway
     @MessageBody() data: { snippetId: string; update: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const userId: string = client.user.sub;
+    const userId: string = client.user.userId;
     const snippetId = data.snippetId;
     // Apply the update to the Y.Doc.
     try {
