@@ -28,10 +28,11 @@ export class AuthService {
       throw new Error('User not found');
     }
 
-    const payload = { username: user.username, sub: user._id, role: user.role };
-    await Promise.resolve();
-
-    // console.log(payload);
+    const payload = {
+      username: user.username,
+      userId: user._id,
+      role: user.role,
+    };
 
     return {
       userId: user._id,

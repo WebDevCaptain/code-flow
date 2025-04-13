@@ -7,8 +7,10 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Socket } from 'socket.io';
 
-interface JwtPayload {
-  sub: string;
+export interface JwtPayload {
+  userId: string;
+  username: string;
+  role: string;
 }
 
 @Injectable()
