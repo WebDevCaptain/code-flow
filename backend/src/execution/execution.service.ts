@@ -17,7 +17,7 @@ export class ExecutionService {
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir);
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+
     const filename = path.join(tempDir, `snippet_${uuidv4()}.py`);
     fs.writeFileSync(filename, code);
 
@@ -33,9 +33,10 @@ export class ExecutionService {
         return { result: stderr, status: 'error', executionTime };
       }
       return { result: stdout, status: 'success', executionTime };
-    } catch (error) {
+    } catch (error: any) {
       const executionTime = Date.now() - startTime;
       fs.unlinkSync(filename);
+
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       return { result: error.message, status: 'error', executionTime };
     }
