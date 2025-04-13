@@ -38,6 +38,7 @@ jobs:
           npm run lint
 
   test:
+    needs: [lint]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -63,3 +64,31 @@ jobs:
         run: |
           cd backend
           npm run test
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+
+      - name: Cache npm deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('backend/package-lock.json') }}
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          npm ci
+
+      - name: Run build
+        run: |
+          cd backend
+          npm run build
