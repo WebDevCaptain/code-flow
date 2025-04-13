@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import {
   Controller,
   Get,
@@ -20,6 +18,7 @@ import { Snippet } from './schemas/snippet.schema';
 import { ExecutionResult } from './schemas/execution-result.schema';
 import { AuthGuard } from '@nestjs/passport';
 import { CollaboratorDto } from './dto/collaborator.dto';
+import { AuthenticatedRequest } from 'src/auth/authenticated-request.interface';
 
 @ApiTags('snippets')
 @UseGuards(AuthGuard('jwt'))
@@ -35,10 +34,10 @@ export class SnippetsController {
     type: Snippet,
   })
   async create(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() createSnippetDto: CreateSnippetDto,
   ): Promise<Snippet> {
-    createSnippetDto.ownerId = req.user.userId as string;
+    createSnippetDto.ownerId = req.user.userId;
     return this.snippetsService.create(createSnippetDto);
   }
 
@@ -50,7 +49,7 @@ export class SnippetsController {
     type: [Snippet],
   })
   async findAll(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('title') title: string,
     @Query('page') page: string,
     @Query('limit') limit: string,
@@ -66,8 +65,7 @@ export class SnippetsController {
     const collaboratorOnlyFlag = collaboratorOnly === 'true';
 
     return this.snippetsService.findAll(
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      req.user.userId as string,
+      req.user.userId,
       title,
       pageNum,
       limitNum,
@@ -82,7 +80,10 @@ export class SnippetsController {
     description: 'Return the snippet.',
     type: Snippet,
   })
-  async findOne(@Param('id') id: string, @Request() req): Promise<Snippet> {
+  async findOne(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ): Promise<Snippet> {
     return this.snippetsService.findOne(id, req.user.userId);
   }
 
@@ -96,9 +97,9 @@ export class SnippetsController {
   async update(
     @Param('id') id: string,
     @Body() updateSnippetDto: UpdateSnippetDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ): Promise<Snippet> {
-    updateSnippetDto.ownerId = req.user.userId as string;
+    updateSnippetDto.ownerId = req.user.userId;
     return this.snippetsService.update(id, updateSnippetDto, req.user.userId);
   }
 
@@ -109,7 +110,10 @@ export class SnippetsController {
     description: 'The snippet has been successfully deleted.',
     type: Snippet,
   })
-  async delete(@Param('id') id: string, @Request() req): Promise<Snippet> {
+  async delete(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ): Promise<Snippet> {
     return this.snippetsService.delete(id, req.user.userId);
   }
 
@@ -122,7 +126,7 @@ export class SnippetsController {
   })
   async execute(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ): Promise<ExecutionResult> {
     return this.snippetsService.execute(id, req.user.userId);
   }
@@ -132,7 +136,7 @@ export class SnippetsController {
   addCollaborator(
     @Param('id') snippetId: string,
     @Body() collaboratorDto: CollaboratorDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ): Promise<Snippet> {
     return this.snippetsService.addCollaborator(
       snippetId,
@@ -146,7 +150,7 @@ export class SnippetsController {
   removeCollaborator(
     @Param('id') snippetId: string,
     @Param('username') collaboratorUsername: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ): Promise<Snippet> {
     return this.snippetsService.removeCollaborator(
       snippetId,
