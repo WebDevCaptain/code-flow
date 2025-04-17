@@ -33,11 +33,13 @@ const bundle = async (rawCode: string) => {
       code: result.outputFiles[0].text,
       error: "",
     };
-  } catch (err: any) {
-    return {
-      code: "",
-      error: err.message,
-    };
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      return {
+        code: "",
+        error: err.message,
+      };
+    }
   }
 };
 
