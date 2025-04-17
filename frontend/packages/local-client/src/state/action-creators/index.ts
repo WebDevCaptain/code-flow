@@ -243,7 +243,7 @@ export const updateSnippet =
   (id: string, snippetData: Partial<Snippet>) =>
   async (dispatch: AppDispatch) => {
     try {
-      await api.put(`/snippets/${id}`, snippetData);
+      await api.patch(`/snippets/${id}`, snippetData);
       await dispatch(fetchSnippets());
     } catch (error: any) {
       console.error(error);

@@ -16,6 +16,7 @@ import SnippetList from "./pages/SnippetList";
 import SnippetEditor from "./pages/SnippetEditor";
 import CollaborativeSession from "./pages/CollaborativeSession";
 import Header from "./components/Header";
+import UnifiedEditor from "./pages/UnifiedEditor";
 
 const App: React.FC = () => {
   const isAuthenticated = useSelector(
@@ -32,7 +33,7 @@ const App: React.FC = () => {
           <>
             <Route path="/" element={<SnippetList />} />
             <Route path="/editor/:id?" element={<SnippetEditor />} />
-            <Route path="/collaborate/:id" element={<CollaborativeSession />} />
+            <Route path="/collaborate/:id" element={<UnifiedEditor />} />
           </>
         ) : (
           <Route path="*" element={<Navigate to="/login" />} />

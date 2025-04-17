@@ -7,7 +7,10 @@ export interface Snippet {
   content: string;
   language: string;
   ownerId: string;
-  collaborators: string[];
+  collaborators: {
+    username: string;
+    _id: string;
+  }[];
 }
 
 export interface SnippetState {
