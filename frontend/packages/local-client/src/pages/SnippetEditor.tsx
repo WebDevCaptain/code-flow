@@ -254,15 +254,18 @@ const SnippetEditor: React.FC = () => {
         <Tooltip title="Format Code">
           <IconButton
             onClick={onFormatClick}
-            color="primary"
             sx={{
+              color: (theme) => theme.palette.primary.contrastText,
+              bgcolor: (theme) => theme.palette.primary.main,
+              transition: "transform 0.2s",
+              "&:hover": {
+                bgcolor: (theme) => theme.palette.primary.dark,
+                transform: "scale(1.1)",
+              },
+              boxShadow: 2,
               position: "absolute",
-              top: 8,
-              right: 8,
-              bgcolor: "background.paper",
-              boxShadow: 1,
-              "&:hover": { bgcolor: "grey.100" },
-              zIndex: 10,
+              top: 10,
+              right: 10,
             }}
           >
             <CodeIcon />
