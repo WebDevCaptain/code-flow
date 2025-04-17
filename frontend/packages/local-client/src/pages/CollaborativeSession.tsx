@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Container,
   Typography,
-  Button,
+  Box,
   IconButton,
   Tooltip,
   Paper,
@@ -16,6 +16,7 @@ import parser from "prettier/plugins/babel";
 import estree from "prettier/plugins/estree";
 
 import CodeIcon from "@mui/icons-material/Code";
+import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 
 const CollaborativeSession: React.FC = () => {
   const { id: snippetId } = useParams<{ id: string }>();
@@ -153,19 +154,38 @@ const CollaborativeSession: React.FC = () => {
   }, [socket, snippetId, ydoc, ytext]);
 
   return (
-    <Container maxWidth="xl">
-      <Typography variant="h4" gutterBottom>
-        Collaborative Editing
-      </Typography>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Box
+        sx={{
+          mb: 3,
+          px: 3,
+          py: 2,
+          borderRadius: 2,
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          color: "common.white",
+          boxShadow: 4,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Typography variant="h4" sx={{ fontWeight: 600 }}>
+          Collaborative Session
+        </Typography>
+      </Box>
       <Paper
-        elevation={3}
+        elevation={6}
         sx={{
           position: "relative",
-          borderRadius: 2,
-          border: "1px solid #ccc",
-          height: "70vh",
-          mb: 3,
+          borderRadius: 3,
           overflow: "hidden",
+          height: "70vh",
+          mb: 2,
+          backgroundColor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(0,0,0,0.7)"
+              : "rgba(255,255,255,0.8)",
+          backdropFilter: "blur(12px)",
         }}
       >
         <MonacoEditor
@@ -184,31 +204,65 @@ const CollaborativeSession: React.FC = () => {
             automaticLayout: true,
           }}
         />
-        <Tooltip title="Format Code">
-          <IconButton
-            onClick={onFormatClick}
-            color="primary"
-            sx={{
-              position: "absolute",
-              top: 8,
-              right: 8,
-              bgcolor: "background.paper",
-              boxShadow: 1,
-              "&:hover": { bgcolor: "grey.100" },
-              zIndex: 10,
-            }}
-          >
-            <CodeIcon />
-          </IconButton>
-        </Tooltip>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 12,
+            right: 12,
+            display: "flex",
+            gap: 1,
+            backdropFilter: "blur(8px)",
+            p: 1,
+            borderRadius: 2,
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(50,50,50,0.6)"
+                : "rgba(255,255,255,0.6)",
+          }}
+        >
+          <Tooltip title="Format Code">
+            <IconButton
+              onClick={onFormatClick}
+              sx={{
+                color: (theme) => theme.palette.primary.contrastText,
+                bgcolor: (theme) => theme.palette.primary.main,
+                transition: "transform 0.2s",
+                "&:hover": {
+                  bgcolor: (theme) => theme.palette.primary.dark,
+                  transform: "scale(1.1)",
+                },
+                boxShadow: 2,
+              }}
+            >
+              <CodeIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="End Session">
+            <IconButton
+              onClick={() => socket?.emit("endSession", { snippetId })}
+              sx={{
+                color: (theme) => theme.palette.error.contrastText,
+                bgcolor: (theme) => theme.palette.error.main,
+                transition: "transform 0.2s",
+                "&:hover": {
+                  bgcolor: (theme) => theme.palette.error.dark,
+                  transform: "scale(1.1)",
+                },
+                boxShadow: 2,
+              }}
+            >
+              <ExitToAppIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
       </Paper>
-      <Button
+      {/* <Button
         variant="contained"
         color="secondary"
         onClick={() => socket?.emit("endSession", { snippetId })}
       >
         End Session
-      </Button>
+      </Button> */}
     </Container>
   );
 };
