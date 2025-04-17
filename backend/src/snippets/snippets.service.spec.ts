@@ -27,7 +27,12 @@ describe('SnippetsService', () => {
     content: 'print("hello world")',
     language: 'python',
     ownerId: fakeUserId,
-    collaborators: [],
+    collaborators: [
+      {
+        username: 'testuser',
+        _id: fakeUserId,
+      },
+    ],
     save: jest.fn().mockResolvedValue(true),
   };
 
@@ -75,6 +80,7 @@ describe('SnippetsService', () => {
           provide: UsersService,
           useValue: {
             findByUsername: jest.fn().mockResolvedValue(fakeUser),
+            findById: jest.fn().mockResolvedValue(fakeUser),
           },
         },
       ],
@@ -128,11 +134,18 @@ describe('SnippetsService', () => {
     });
 
     it('should throw ForbiddenException if unauthorized', async () => {
+      // Clear collaborators
+      const snippet = {
+        ...fakeSnippet,
+        collaborators: [],
+      };
+
       // Setup snippet with different ownerId
       const snippetWithDiffOwner = {
-        ...fakeSnippet,
+        ...snippet,
         ownerId: new Types.ObjectId().toString(),
       };
+
       (snippetModel.findById as jest.Mock).mockReturnValue({
         populate: jest.fn().mockReturnThis(),
         exec: jest.fn().mockResolvedValue(snippetWithDiffOwner),
@@ -168,8 +181,14 @@ describe('SnippetsService', () => {
     });
 
     it('should throw ForbiddenException when unauthorized for update', async () => {
-      const snippetWithDiffOwner = {
+      // Clear collaborators
+      const snippet = {
         ...fakeSnippet,
+        collaborators: [],
+      };
+
+      const snippetWithDiffOwner = {
+        ...snippet,
         ownerId: new Types.ObjectId().toString(),
       };
       (snippetModel.findById as jest.Mock).mockReturnValue({
@@ -178,8 +197,8 @@ describe('SnippetsService', () => {
 
       const dto = {
         title: 'Updated',
-        content: fakeSnippet.content,
-        language: fakeSnippet.language,
+        content: snippet.content,
+        language: snippet.language,
         ownerId: fakeUserId,
       };
       await expect(

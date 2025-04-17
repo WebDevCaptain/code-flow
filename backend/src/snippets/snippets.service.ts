@@ -26,7 +26,17 @@ export class SnippetsService {
   ) {}
 
   async create(createSnippetDto: CreateSnippetDto): Promise<Snippet> {
+    const owner = await this.usersService.findById(createSnippetDto.ownerId);
+
+    if (!owner) {
+      throw new NotFoundException('Owner not found');
+    }
+
     const createdSnippet = await this.snippetModel.create(createSnippetDto);
+    createdSnippet.collaborators = [owner];
+
+    await createdSnippet.save();
+
     return createdSnippet;
   }
 
