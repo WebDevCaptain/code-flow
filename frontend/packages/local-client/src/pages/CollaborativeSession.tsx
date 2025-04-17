@@ -1,9 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Container, Typography, Button } from "@mui/material";
+import {
+  Container,
+  Typography,
+  Button,
+  IconButton,
+  Tooltip,
+  Paper,
+} from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
 import io, { Socket } from "socket.io-client";
 import * as Y from "yjs";
 import MonacoEditor, { OnMount } from "@monaco-editor/react";
+import prettier from "prettier";
+import parser from "prettier/plugins/babel";
+import estree from "prettier/plugins/estree";
+
+import CodeIcon from "@mui/icons-material/Code";
 
 const CollaborativeSession: React.FC = () => {
   const { id: snippetId } = useParams<{ id: string }>();
@@ -33,6 +45,29 @@ const CollaborativeSession: React.FC = () => {
     });
 
     monacoEditor.getModel()?.updateOptions({ tabSize: 2 });
+  };
+
+  const onFormatClick = async () => {
+    const unformatted = editorRef.current.getValue();
+
+    let formatted;
+
+    try {
+      formatted = await prettier.format(unformatted, {
+        parser: "babel",
+        plugins: [parser, estree],
+        useTabs: false,
+        semi: true,
+        singleQuote: true,
+      });
+    } catch (err: any) {
+      console.log("Error during prettier formatting", err);
+      return;
+    }
+
+    formatted = formatted.replace(/\n$/, "");
+
+    editorRef.current.setValue(formatted);
   };
 
   // Initialize Socket.IO connection on mount
@@ -122,22 +157,51 @@ const CollaborativeSession: React.FC = () => {
       <Typography variant="h4" gutterBottom>
         Collaborative Editing
       </Typography>
-      <MonacoEditor
-        onMount={onEditorDidMount}
-        value={ytext.toString()}
-        height="60vh"
-        language="javascript"
-        theme="vs-dark"
-        options={{
-          wordWrap: "on",
-          minimap: { enabled: false },
-          folding: true,
-          lineNumbersMinChars: 3,
-          fontSize: 18,
-          scrollBeyondLastLine: false,
-          automaticLayout: true,
+      <Paper
+        elevation={3}
+        sx={{
+          position: "relative",
+          borderRadius: 2,
+          border: "1px solid #ccc",
+          height: "60vh",
+          mb: 3,
+          overflow: "hidden",
         }}
-      />
+      >
+        <MonacoEditor
+          onMount={onEditorDidMount}
+          value={ytext.toString()}
+          height="60vh"
+          language="javascript"
+          theme="vs-dark"
+          options={{
+            wordWrap: "on",
+            minimap: { enabled: false },
+            folding: true,
+            lineNumbersMinChars: 3,
+            fontSize: 18,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+          }}
+        />
+        <Tooltip title="Format Code">
+          <IconButton
+            onClick={onFormatClick}
+            color="primary"
+            sx={{
+              position: "absolute",
+              top: 8,
+              right: 8,
+              bgcolor: "background.paper",
+              boxShadow: 1,
+              "&:hover": { bgcolor: "grey.100" },
+              zIndex: 10,
+            }}
+          >
+            <CodeIcon />
+          </IconButton>
+        </Tooltip>
+      </Paper>
       <Button
         variant="contained"
         color="secondary"
