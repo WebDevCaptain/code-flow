@@ -119,6 +119,7 @@ export class SnippetsService {
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
+
     if (
       snippet.ownerId.toString() !== currentUserId &&
       !snippet.collaborators.some(
@@ -129,6 +130,11 @@ export class SnippetsService {
         'You are not authorized to update this snippet',
       );
     }
+
+    if (updateSnippetDto.ownerId) {
+      updateSnippetDto.ownerId = snippet.ownerId.toString();
+    }
+
     const updatedSnippet = await this.snippetModel
       .findByIdAndUpdate(id, updateSnippetDto, { new: true })
       .exec();
@@ -143,6 +149,9 @@ export class SnippetsService {
     if (!snippet) {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
+
+    console.log(snippet.ownerId.toString(), currentUserId);
+
     if (snippet.ownerId.toString() !== currentUserId) {
       throw new ForbiddenException(
         'You are not authorized to delete this snippet',

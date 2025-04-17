@@ -4,11 +4,11 @@ import {
   Post,
   Body,
   Param,
-  Put,
   Delete,
   UseGuards,
   Request,
   Query,
+  Patch,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SnippetsService } from './snippets.service';
@@ -87,7 +87,7 @@ export class SnippetsController {
     return this.snippetsService.findOne(id, req.user.userId);
   }
 
-  @Put(':id')
+  @Patch(':id')
   @ApiOperation({ summary: 'Update a code snippet by id' })
   @ApiResponse({
     status: 200,
