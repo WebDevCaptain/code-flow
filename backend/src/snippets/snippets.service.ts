@@ -150,8 +150,6 @@ export class SnippetsService {
       throw new NotFoundException(`Snippet with id ${id} not found`);
     }
 
-    console.log(snippet.ownerId.toString(), currentUserId);
-
     if (snippet.ownerId.toString() !== currentUserId) {
       throw new ForbiddenException(
         'You are not authorized to delete this snippet',
