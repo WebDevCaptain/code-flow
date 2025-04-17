@@ -1,16 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// import axios from "axios";
 import { Dispatch } from "redux";
+
+import api from "../../api/api";
+import { AxiosError } from "axios";
 
 import { AppDispatch } from "../dispatch";
 import { ActionType } from "../action-types";
 import { Action } from "../actions";
 import { Snippet } from "../reducers/snippetReducer";
 
-import api from "../../api/api";
-
 // <---- Auth Actions ---->
-
 export const login =
   (username: string, password: string) =>
   async (dispatch: Dispatch<Action>) => {
@@ -24,11 +22,13 @@ export const login =
         type: ActionType.LOGIN_SUCCESS,
         payload: { user: { username }, token: access_token, userId },
       });
-    } catch (error: any) {
-      dispatch({
-        type: ActionType.LOGIN_FAILURE,
-        payload: error.response.data.message,
-      });
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        dispatch({
+          type: ActionType.LOGIN_FAILURE,
+          payload: error.response.data.message,
+        });
+      }
     }
   };
 
@@ -39,11 +39,13 @@ export const signup =
       await api.post("/auth/signup", { username, email, password });
       // Optionally login right away
       await dispatch(login(username, password));
-    } catch (error: any) {
-      dispatch({
-        type: ActionType.LOGIN_FAILURE,
-        payload: error.response.data.message,
-      });
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        dispatch({
+          type: ActionType.LOGIN_FAILURE,
+          payload: error.response.data.message,
+        });
+      }
     }
   };
 
@@ -53,7 +55,7 @@ export const logout = () => (dispatch: Dispatch<Action>) => {
   dispatch({ type: ActionType.LOGOUT });
 };
 
-// <---- Snippet Actions ---->
+// <---- Snippet Actions ----->
 export const fetchSnippets =
   (
     searchTerm: string = "",
@@ -73,9 +75,6 @@ export const fetchSnippets =
         },
       });
 
-      // Simulate a 5 sec delay
-      // await new Promise((resolve) => setTimeout(resolve, 5000));
-
       if (reset) {
         dispatch({
           type: ActionType.FETCH_SNIPPETS_RESET,
@@ -87,11 +86,13 @@ export const fetchSnippets =
           payload: response.data,
         });
       }
-    } catch (error: any) {
-      dispatch({
-        type: ActionType.FETCH_SNIPPETS_FAILURE,
-        payload: error.response.data.message,
-      });
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        dispatch({
+          type: ActionType.FETCH_SNIPPETS_FAILURE,
+          payload: error.response.data.message,
+        });
+      }
     }
   };
 
@@ -103,11 +104,13 @@ export const fetchSnippet =
         type: ActionType.FETCH_SNIPPET_SUCCESS,
         payload: response.data,
       });
-    } catch (error: any) {
-      dispatch({
-        type: ActionType.FETCH_SNIPPET_FAILURE,
-        payload: error.response.data.message,
-      });
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        dispatch({
+          type: ActionType.FETCH_SNIPPET_FAILURE,
+          payload: error.response.data.message,
+        });
+      }
     }
   };
 
@@ -116,7 +119,7 @@ export const createSnippet =
     try {
       await api.post("/snippets", snippetData);
       await dispatch(fetchSnippets());
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
     }
   };
@@ -127,7 +130,7 @@ export const updateSnippet =
     try {
       await api.patch(`/snippets/${id}`, snippetData);
       await dispatch(fetchSnippets());
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
     }
   };
@@ -136,7 +139,7 @@ export const deleteSnippet = (id: string) => async (dispatch: AppDispatch) => {
   try {
     await api.delete(`/snippets/${id}`);
     await dispatch(fetchSnippets());
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(error);
   }
 };
@@ -146,33 +149,30 @@ export const executeSnippet = (id: string) => async () => {
     const response = await api.post(`/snippets/${id}/execute`);
     // Handle execution result (e.g. show modal)
     return response.data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(error);
   }
 };
 
 // <---- Collaborator Actions ---->
-// Add collaborator: expects snippetId and collaborator username.
 export const addCollaborator =
-  (snippetId: string, username: string) => async (dispatch: any) => {
+  (snippetId: string, username: string) => async (dispatch: AppDispatch) => {
     try {
       const response = await api.post(`/snippets/${snippetId}/collaborators`, {
         username,
       });
       dispatch({
         type: ActionType.ADD_COLLABORATOR_SUCCESS,
-        payload: response.data, // response data should include the updated snippet with collaborators
+        payload: response.data,
       });
       return response.data;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      // Handle error appropriately (e.g., dispatch error action)
     }
   };
 
-// Remove collaborator: expects snippetId and collaborator username.
 export const removeCollaborator =
-  (snippetId: string, username: string) => async (dispatch: any) => {
+  (snippetId: string, username: string) => async (dispatch: AppDispatch) => {
     try {
       const response = await api.delete(
         `/snippets/${snippetId}/collaborators/${username}`,
@@ -182,7 +182,7 @@ export const removeCollaborator =
         payload: response.data,
       });
       return response.data;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
     }
   };
