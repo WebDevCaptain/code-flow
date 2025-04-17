@@ -51,7 +51,9 @@ const SnippetEditor: React.FC = () => {
 
   // Local state for form fields
   const [title, setTitle] = useState("");
-  const [language, setLanguage] = useState<"python" | "javascript">("python");
+  const [language, setLanguage] = useState<"python" | "javascript">(
+    "javascript",
+  );
   const [code, setCode] = useState("");
   const [execResult, setExecResult] = useState<string | null>(null);
   const [openExec, setOpenExec] = useState(false);
