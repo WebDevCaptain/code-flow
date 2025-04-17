@@ -1,6 +1,13 @@
 // src/components/Header.tsx
 import React from "react";
-import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  IconButton,
+  Tooltip,
+} from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
 import { useDispatch } from "react-redux";
 import { logout } from "../state/action-creators";
 import { useNavigate, Link } from "react-router-dom";
@@ -24,9 +31,21 @@ const Header: React.FC = () => {
         >
           CodeFlow
         </Typography>
-        <Button color="inherit" onClick={handleLogout}>
-          Logout
-        </Button>
+
+        <Tooltip title="Logout">
+          <IconButton
+            onClick={handleLogout}
+            color="primary"
+            sx={{
+              bgcolor: "background.paper",
+              boxShadow: 1,
+              "&:hover": { bgcolor: "grey.100" },
+              zIndex: 10,
+            }}
+          >
+            <LogoutIcon />
+          </IconButton>
+        </Tooltip>
       </Toolbar>
     </AppBar>
   );

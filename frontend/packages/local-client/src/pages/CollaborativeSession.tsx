@@ -153,7 +153,7 @@ const CollaborativeSession: React.FC = () => {
   }, [socket, snippetId, ydoc, ytext]);
 
   return (
-    <Container>
+    <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom>
         Collaborative Editing
       </Typography>
@@ -163,7 +163,7 @@ const CollaborativeSession: React.FC = () => {
           position: "relative",
           borderRadius: 2,
           border: "1px solid #ccc",
-          height: "60vh",
+          height: "70vh",
           mb: 3,
           overflow: "hidden",
         }}
@@ -171,7 +171,7 @@ const CollaborativeSession: React.FC = () => {
         <MonacoEditor
           onMount={onEditorDidMount}
           value={ytext.toString()}
-          height="60vh"
+          height="100%"
           language="javascript"
           theme="vs-dark"
           options={{

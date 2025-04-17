@@ -189,7 +189,7 @@ const SnippetEditor: React.FC = () => {
   };
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
+    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <Typography variant="h5" align="center" color="info.main" gutterBottom>
         {id ? "Edit Snippet" : "Create Snippet"}
       </Typography>
@@ -228,7 +228,7 @@ const SnippetEditor: React.FC = () => {
           position: "relative",
           borderRadius: 2,
           border: "1px solid #ccc",
-          height: "60vh",
+          height: "70vh",
           mb: 3,
           overflow: "hidden",
         }}
