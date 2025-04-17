@@ -15,13 +15,19 @@ import {
   Stack,
   Box,
   Button,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import CodeIcon from "@mui/icons-material/Code";
 import DeleteIcon from "@mui/icons-material/Delete";
-import MonacoEditor from "react-monaco-editor";
+import MonacoEditor, { OnMount } from "@monaco-editor/react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import prettier from "prettier";
+import parser from "prettier/plugins/babel";
+import estree from "prettier/plugins/estree";
 
 import CollaboratorDialog from "../components/CollaboratorsDialog";
 
@@ -38,6 +44,8 @@ const SnippetEditor: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const editorRef = useRef<any>(null);
 
   // Local state for form fields
   const [title, setTitle] = useState("");
@@ -136,6 +144,34 @@ const SnippetEditor: React.FC = () => {
     }
   };
 
+  const onEditorDidMount: OnMount = (monacoEditor, _monaco) => {
+    editorRef.current = monacoEditor;
+    monacoEditor.getModel()?.updateOptions({ tabSize: 2 });
+  };
+
+  const onFormatClick = async () => {
+    const unformatted = editorRef.current.getValue();
+
+    let formatted;
+
+    try {
+      formatted = await prettier.format(unformatted, {
+        parser: "babel",
+        plugins: [parser, estree],
+        useTabs: false,
+        semi: true,
+        singleQuote: true,
+      });
+    } catch (err: any) {
+      console.log("Error during prettier formatting", err);
+      return;
+    }
+
+    formatted = formatted.replace(/\n$/, "");
+
+    editorRef.current.setValue(formatted);
+  };
+
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
       <Typography variant="h5" align="center" color="info.main" gutterBottom>
@@ -173,6 +209,7 @@ const SnippetEditor: React.FC = () => {
       <Paper
         elevation={3}
         sx={{
+          position: "relative",
           borderRadius: 2,
           border: "1px solid #ccc",
           height: "60vh",
@@ -181,16 +218,40 @@ const SnippetEditor: React.FC = () => {
         }}
       >
         <MonacoEditor
-          language={language === "python" ? "python" : "javascript"}
-          theme="vs-dark"
+          onMount={onEditorDidMount}
+          height="100%"
           value={code}
-          onChange={setCode}
+          onChange={(value) => setCode(value ?? "")}
+          language={language}
+          theme="vs-dark"
           options={{
-            automaticLayout: true,
+            wordWrap: "on",
             minimap: { enabled: false },
-            fontSize: 16,
+            folding: true,
+            lineNumbersMinChars: 3,
+            fontSize: 18,
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
           }}
         />
+
+        <Tooltip title="Format Code">
+          <IconButton
+            onClick={onFormatClick}
+            color="primary"
+            sx={{
+              position: "absolute",
+              top: 8,
+              right: 8,
+              bgcolor: "background.paper",
+              boxShadow: 1,
+              "&:hover": { bgcolor: "grey.100" },
+              zIndex: 10,
+            }}
+          >
+            <CodeIcon />
+          </IconButton>
+        </Tooltip>
       </Paper>
 
       {/* Action Button for Execution */}
