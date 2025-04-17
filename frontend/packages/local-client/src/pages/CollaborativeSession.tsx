@@ -74,7 +74,7 @@ const CollaborativeSession: React.FC = () => {
   // Initialize Socket.IO connection on mount
   useEffect(() => {
     const token = localStorage.getItem("access_token");
-    const s = io("http://localhost:3000", { query: { token } });
+    const s = io(import.meta.env.VITE_API_URL, { query: { token } });
     setSocket(s);
 
     s.on("connect", () => {
