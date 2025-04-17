@@ -5,9 +5,10 @@ import {
   ConnectedSocket,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  WebSocketServer,
 } from '@nestjs/websockets';
 import { UseGuards, Logger } from '@nestjs/common';
-import { Socket } from 'socket.io';
+import { Socket, Server } from 'socket.io';
 import * as Y from 'yjs';
 import { Buffer } from 'buffer';
 
@@ -29,6 +30,8 @@ export class CollaborationGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   private logger = new Logger('CollaborationGateway');
+  @WebSocketServer()
+  private readonly server!: Server;
 
   constructor(
     private readonly collaborationService: CollaborationService,
@@ -77,6 +80,9 @@ export class CollaborationGateway
     );
 
     await client.join(data.snippetId);
+
+    const activeUserIds = await this.getActiveUsers(data.snippetId);
+
     // Initialize or get the Y.Doc for the snippet using the snippet content from DB.
     const doc = this.crdtService.getDoc(data.snippetId, snippet.content);
     // Encode the current state as an update and send it to the client.
@@ -85,11 +91,16 @@ export class CollaborationGateway
     client.emit('sessionState', {
       update: Buffer.from(update).toString('base64'),
       sessionId: session.snippetId,
+      activeUsers: activeUserIds,
     });
 
     this.logger.log(
       `User ${userId} joined session for snippet ${data.snippetId}`,
     );
+
+    this.server.in(data.snippetId).emit('activeUsers', {
+      activeUsers: activeUserIds,
+    });
   }
 
   /**
@@ -120,8 +131,14 @@ export class CollaborationGateway
       { content: newContent },
       userId,
     );
+
+    const activeUserIds = await this.getActiveUsers(snippetId);
+
     // Broadcast the update to all clients in the room except the sender.
-    client.to(snippetId).emit('sessionUpdate', { update: data.update });
+    client.to(snippetId).emit('sessionUpdate', {
+      update: data.update,
+      activeUsers: activeUserIds,
+    });
   }
 
   /**
@@ -141,5 +158,13 @@ export class CollaborationGateway
     client.emit('sessionEnded', { session });
 
     this.logger.log(`Session for snippet ${data.snippetId} ended`);
+  }
+
+  private async getActiveUsers(snippetId: string): Promise<string[]> {
+    const sockets = (await this.server
+      .in(snippetId)
+      .fetchSockets()) as unknown as Socket[];
+
+    return sockets.map((s) => s.user.userId);
   }
 }
