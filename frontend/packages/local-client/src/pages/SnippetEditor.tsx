@@ -31,8 +31,6 @@ import estree from "prettier/plugins/estree";
 
 import bundle from "../bundler";
 
-import CollaboratorDialog from "../components/CollaboratorsDialog";
-
 import {
   createSnippet,
   updateSnippet,
@@ -41,10 +39,11 @@ import {
 } from "../state/action-creators";
 import { RootState } from "../state/reducers";
 import api from "../api/api";
+import { AppDispatch } from "../state/dispatch";
 
 const SnippetEditor: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
   const editorRef = useRef<any>(null);
@@ -57,7 +56,6 @@ const SnippetEditor: React.FC = () => {
   const [code, setCode] = useState("");
   const [execResult, setExecResult] = useState<string | null>(null);
   const [openExec, setOpenExec] = useState(false);
-  const [collabDialogOpen, setCollabDialogOpen] = useState(false);
 
   // Get current snippet from Redux store
   const currentSnippet = useSelector(
@@ -68,7 +66,7 @@ const SnippetEditor: React.FC = () => {
   // When component mounts, if an id is present, fetch the snippet
   useEffect(() => {
     if (id) {
-      dispatch<any>(fetchSnippet(id));
+      dispatch(fetchSnippet(id));
     }
   }, [dispatch, id]);
 
@@ -85,7 +83,7 @@ const SnippetEditor: React.FC = () => {
   const handleSave = async () => {
     if (!id) {
       // Create a new snippet and then navigate away.
-      await dispatch<any>(createSnippet({ title, content: code, language }));
+      await dispatch(createSnippet({ title, content: code, language }));
       navigate("/");
     }
   };
@@ -98,9 +96,7 @@ const SnippetEditor: React.FC = () => {
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     autoSaveTimer.current = setTimeout(async () => {
       // For an existing snippet, always update.
-      await dispatch<any>(
-        updateSnippet(id, { title, content: code, language }),
-      );
+      await dispatch(updateSnippet(id, { title, content: code, language }));
     }, 1000);
 
     return () => {
@@ -157,7 +153,7 @@ const SnippetEditor: React.FC = () => {
   const handleDelete = async () => {
     // Prompt for confirmation before deletion
     if (window.confirm("Are you sure you want to delete this snippet?")) {
-      await dispatch<any>(deleteSnippet(id as string));
+      await dispatch(deleteSnippet(id as string));
       navigate("/"); // Redirect back to the snippet listing page
     }
   };
@@ -312,16 +308,6 @@ const SnippetEditor: React.FC = () => {
               Delete Snippet
             </Button>
           )}
-
-        {id && currentSnippet && (
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={() => setCollabDialogOpen(true)}
-          >
-            Manage Collaborators
-          </Button>
-        )}
       </Stack>
 
       {/* Execution Result Dialog */}
@@ -352,15 +338,6 @@ const SnippetEditor: React.FC = () => {
           </Box>
         </DialogContent>
       </Dialog>
-
-      <CollaboratorDialog
-        open={collabDialogOpen}
-        onClose={() => setCollabDialogOpen(false)}
-        snippetId={id as string}
-        currentCollaborators={
-          currentSnippet ? currentSnippet.collaborators : []
-        }
-      />
     </Container>
   );
 };

@@ -3,9 +3,10 @@ import { useDispatch } from "react-redux";
 import { signup } from "../state/action-creators";
 import { Container, TextField, Button, Typography, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
+import { AppDispatch } from "../state/dispatch";
 
 const Signup: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -13,7 +14,7 @@ const Signup: React.FC = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    await dispatch<any>(signup(username, email, password));
+    await dispatch(signup(username, email, password));
     navigate("/");
   };
 

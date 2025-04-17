@@ -11,12 +11,13 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useDispatch } from "react-redux";
 import { logout } from "../state/action-creators";
 import { useNavigate, Link } from "react-router-dom";
+import { AppDispatch } from "../state/dispatch";
 
 const Header: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const handleLogout = () => {
-    dispatch<any>(logout());
+    dispatch(logout());
     navigate("/login");
   };
 

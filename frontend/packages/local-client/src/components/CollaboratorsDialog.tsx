@@ -17,12 +17,19 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useDispatch } from "react-redux";
 import { addCollaborator, removeCollaborator } from "../state/action-creators";
+import { AppDispatch } from "../state/dispatch";
+import { Snippet } from "../state/reducers/snippetReducer";
+
+interface Collaborator {
+  username: string;
+  _id: string;
+}
 
 interface CollaboratorDialogProps {
   open: boolean;
   onClose: () => void;
   snippetId: string;
-  currentCollaborators: string[]; // Array of usernames (or userIds) currently assigned as collaborators
+  currentCollaborators: Collaborator[]; // Array of usernames (or userIds) currently assigned as collaborators
   // Optionally, you can pass the snippet owner id too if needed.
 }
 
@@ -32,9 +39,9 @@ const CollaboratorDialog: React.FC<CollaboratorDialogProps> = ({
   snippetId,
   currentCollaborators,
 }) => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const [username, setUsername] = useState("");
-  const [localList, setLocalList] = useState<string[]>([]);
+  const [localList, setLocalList] = useState<Collaborator[]>([]);
 
   // Initialize local list on open
   useEffect(() => {
@@ -48,9 +55,7 @@ const CollaboratorDialog: React.FC<CollaboratorDialogProps> = ({
     if (username.trim() === "") return;
     // Dispatch Redux action for adding a collaborator by username.
     // The action returns the updated collaborator list as result.
-    const result = await dispatch<any>(
-      addCollaborator(snippetId, username.trim()),
-    );
+    const result = await dispatch(addCollaborator(snippetId, username.trim()));
     // Update the local list with the result (if returned) or simply append the username.
     if (result && result.collaborators) {
       setLocalList(result.collaborators);
@@ -62,7 +67,7 @@ const CollaboratorDialog: React.FC<CollaboratorDialogProps> = ({
 
   const handleRemove = async (collabUsername: string) => {
     // Dispatch Redux action to remove this collaborator.
-    const result = await dispatch<any>(
+    const result = await dispatch(
       removeCollaborator(snippetId, collabUsername),
     );
     if (result && result.collaborators) {
@@ -99,7 +104,7 @@ const CollaboratorDialog: React.FC<CollaboratorDialogProps> = ({
               No collaborators yet.
             </Typography>
           ) : (
-            localList.map((user: any) => (
+            localList.map((user) => (
               <ListItem
                 key={user._id}
                 secondaryAction={

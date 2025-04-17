@@ -4,9 +4,10 @@ import { login } from "../state/action-creators";
 import { RootState } from "../state/reducers";
 import { Container, TextField, Button, Typography, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
+import { AppDispatch } from "../state/dispatch";
 
 const Login: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const auth = useSelector((state: RootState) => state.auth);
   const [username, setUsername] = useState("");
@@ -22,7 +23,7 @@ const Login: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    await dispatch<any>(login(username, password));
+    await dispatch(login(username, password));
 
     if (auth.isAuthenticated) {
       console.log("Authenticated, redirecting to /");

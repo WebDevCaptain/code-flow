@@ -15,9 +15,10 @@ import { useNavigate } from "react-router-dom";
 import { fetchSnippets } from "../state/action-creators";
 import { RootState } from "../state/reducers";
 import SnippetCard from "../components/SnippetCard";
+import { AppDispatch } from "../state/dispatch";
 
 const SnippetList: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { snippets, totalCount } = useSelector(
     (state: RootState) => state.snippet,
@@ -42,7 +43,7 @@ const SnippetList: React.FC = () => {
       "Loading more snippets..." + `, page: ${page}, limit: ${limit}`,
     );
     isFetchingRef.current = true;
-    await dispatch<any>(
+    await dispatch(
       fetchSnippets(
         searchTerm,
         collaboratorOnly,
@@ -60,7 +61,7 @@ const SnippetList: React.FC = () => {
     setPage(1);
     // Reset the snippet list (reset=true)
 
-    dispatch<any>(fetchSnippets(searchTerm, collaboratorOnly, 1, limit, true));
+    dispatch(fetchSnippets(searchTerm, collaboratorOnly, 1, limit, true));
   }, [dispatch, searchTerm, collaboratorOnly, limit]);
 
   // IntersectionObserver for infinite scrolling:

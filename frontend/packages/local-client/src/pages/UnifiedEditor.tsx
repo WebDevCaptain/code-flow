@@ -51,10 +51,11 @@ import {
 import { RootState } from "../state/reducers";
 import bundle from "../bundler";
 import api from "../api/api";
+import { AppDispatch } from "../state/dispatch";
 
 const UnifiedEditor: React.FC = () => {
   const { id: snippetId } = useParams<{ id: string }>();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const editorRef = useRef<any>(null);
 
@@ -83,7 +84,7 @@ const UnifiedEditor: React.FC = () => {
 
   // 1) Fetch snippet metadata (title, language, collaborators)
   useEffect(() => {
-    if (snippetId) dispatch<any>(fetchSnippet(snippetId));
+    if (snippetId) dispatch(fetchSnippet(snippetId));
   }, [dispatch, snippetId]);
 
   // 2) Keep title & language in sync with Redux
@@ -174,7 +175,7 @@ const UnifiedEditor: React.FC = () => {
   useEffect(() => {
     if (!snippetId) return;
     const timer = setTimeout(() => {
-      dispatch<any>(
+      dispatch(
         updateSnippet(snippetId, {
           title,
           language,
@@ -242,19 +243,19 @@ const UnifiedEditor: React.FC = () => {
 
   // 8) Delete snippet with MUI Dialog
   const handleConfirmDelete = () => {
-    dispatch<any>(deleteSnippet(snippetId!));
+    dispatch(deleteSnippet(snippetId!));
     navigate("/");
   };
 
   // 9) Collaborator add/remove
   const handleAdd = () => {
     if (collabUsername.trim()) {
-      dispatch<any>(addCollaborator(snippetId!, collabUsername.trim()));
+      dispatch(addCollaborator(snippetId!, collabUsername.trim()));
       setCollabUsername("");
     }
   };
   const handleRemove = (username: string) => {
-    dispatch<any>(removeCollaborator(snippetId!, username));
+    dispatch(removeCollaborator(snippetId!, username));
   };
 
   return (
