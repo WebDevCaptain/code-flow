@@ -52,12 +52,19 @@ import bundle from "../bundler";
 import api from "../api/api";
 import { AppDispatch } from "../state/dispatch";
 import { useTypedSelector } from "../hooks/use-typed-selector";
+import { ProgrammingLanguage } from "../state/reducers/snippetReducer";
+import {
+  ClientToServerEvents,
+  ServerToClientEvents,
+} from "../types/socketEvents";
+
+type IStandaloneCodeEditor = Parameters<OnMount>[0];
 
 const UnifiedEditor: React.FC = () => {
   const { id: snippetId } = useParams<{ id: string }>();
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const editorRef = useRef<any>(null);
+  const editorRef = useRef<IStandaloneCodeEditor | null>(null);
 
   // Redux state
   const currentSnippet = useTypedSelector((s) => s.snippet.currentSnippet);
@@ -89,8 +96,7 @@ const UnifiedEditor: React.FC = () => {
   useEffect(() => {
     if (currentSnippet) {
       setTitle(currentSnippet.title);
-      setLanguage(currentSnippet.language as any);
-      // NOTE: we NO LONGER set code here!
+      setLanguage(currentSnippet.language);
     }
   }, [currentSnippet]);
 
@@ -98,12 +104,18 @@ const UnifiedEditor: React.FC = () => {
   useEffect(() => {
     if (!snippetId) return;
     const token = localStorage.getItem("access_token");
-    const s = io(import.meta.env.VITE_API_URL, { query: { token } });
+
+    const s: Socket<ServerToClientEvents, ClientToServerEvents> = io(
+      import.meta.env.VITE_API_URL,
+      { query: { token } },
+    );
     setSocket(s);
 
     s.on("connect", () => s.emit("joinSession", { snippetId }));
-    s.on("activeUsers", (data: any) => setActiveUsers(data.activeUsers));
-    s.on("sessionState", (data: any) => {
+
+    s.on("activeUsers", (data) => setActiveUsers(data.activeUsers));
+
+    s.on("sessionState", (data) => {
       setActiveUsers(data.activeUsers);
       const update = Uint8Array.from(atob(data.update), (c) => c.charCodeAt(0));
       Y.applyUpdate(ydoc, update);
@@ -114,7 +126,8 @@ const UnifiedEditor: React.FC = () => {
         if (sel) editorRef.current.setSelection(sel);
       }
     });
-    s.on("sessionUpdate", (data: any) => {
+
+    s.on("sessionUpdate", (data) => {
       setActiveUsers(data.activeUsers);
       const update = Uint8Array.from(atob(data.update), (c) => c.charCodeAt(0));
       Y.applyUpdate(ydoc, update);
@@ -125,6 +138,7 @@ const UnifiedEditor: React.FC = () => {
         if (sel) editorRef.current.setSelection(sel);
       }
     });
+
     s.on("sessionEnded", () => {
       s.disconnect();
       navigate("/");
@@ -177,7 +191,6 @@ const UnifiedEditor: React.FC = () => {
         updateSnippet(snippetId, {
           title,
           language,
-          // collaborators updates happen via add/remove actions below
         }),
       );
     }, 1000);
@@ -197,7 +210,7 @@ const UnifiedEditor: React.FC = () => {
         semi: true,
         singleQuote: true,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.log("Error during prettier formatting", err);
       return;
     }
@@ -228,11 +241,12 @@ const UnifiedEditor: React.FC = () => {
       };
       try {
         const { code: bundled } = await bundle(editorRef.current.getValue());
-        // eslint-disable-next-line no-eval
         eval(bundled);
         setExecResult(log.trim());
-      } catch (e: any) {
-        setExecResult(e.message);
+      } catch (e: unknown) {
+        if (e instanceof Error) {
+          setExecResult(e.message);
+        }
       }
       console.log = orig;
     }
@@ -279,7 +293,9 @@ const UnifiedEditor: React.FC = () => {
               <Select
                 value={language}
                 label="Language"
-                onChange={(e) => setLanguage(e.target.value as any)}
+                onChange={(e) =>
+                  setLanguage(e.target.value as ProgrammingLanguage)
+                }
               >
                 <MenuItem value="javascript">JavaScript</MenuItem>
                 <MenuItem value="python">Python</MenuItem>

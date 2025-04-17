@@ -1,11 +1,13 @@
 import { ActionType } from "../action-types";
 import { Action } from "../actions";
 
+export type ProgrammingLanguage = "python" | "javascript";
+
 export interface Snippet {
   _id: string;
   title: string;
   content: string;
-  language: string;
+  language: ProgrammingLanguage;
   ownerId: string;
   collaborators: {
     username: string;

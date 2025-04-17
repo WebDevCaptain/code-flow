@@ -11,8 +11,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:full": "tsc -b && vite build",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "prepublishOnly": "pnpm run build",
