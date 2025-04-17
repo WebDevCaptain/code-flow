@@ -38,17 +38,20 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet }) => {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-evenly",
-        height: "200px",
+        height: "180px",
         maxWidth: 345,
         m: 2,
+        position: "relative",
       }}
       variant="outlined"
+      onClick={() => navigate(`/collaborate/${snippet._id}`)}
     >
       <CardContent
         sx={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
+          paddingBottom: 8,
         }}
       >
         {languageImageUrl && (
@@ -65,33 +68,32 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet }) => {
         </Typography>
       </CardContent>
 
-      <CardActions sx={{ justifyContent: "space-around", pb: 2 }}>
-        <Button
-          variant="contained"
-          color="primary"
-          size="small"
-          startIcon={<EditIcon />}
-          onClick={() => navigate(`/editor/${snippet._id}`)}
-          sx={{
-            transition: "background-color 0.3s",
-            "&:hover": { backgroundColor: "primary.dark" },
-          }}
-        >
-          Edit
-        </Button>
-
+      <CardActions
+        disableSpacing
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          padding: 0,
+          justifyContent: "space-around",
+          alignItems: "center",
+        }}
+      >
         <Button
           variant="outlined"
           color="primary"
-          size="small"
+          size="large"
           startIcon={<GroupIcon />}
           onClick={() => navigate(`/collaborate/${snippet._id}`)}
           sx={{
+            width: "100%",
             transition: "background-color 0.3s",
             "&:hover": {
-              backgroundColor: "primary.light",
+              backgroundColor: "primary.dark",
               color: "white",
             },
+            position: "absolute",
+            bottom: 0,
+            left: 0,
           }}
         >
           Collaborate
