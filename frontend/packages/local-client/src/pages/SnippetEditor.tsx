@@ -29,6 +29,8 @@ import prettier from "prettier";
 import parser from "prettier/plugins/babel";
 import estree from "prettier/plugins/estree";
 
+import bundle from "../bundler";
+
 import CollaboratorDialog from "../components/CollaboratorsDialog";
 
 import {
@@ -105,6 +107,8 @@ const SnippetEditor: React.FC = () => {
   }, [title, code, language, dispatch, id]);
 
   const handleExecute = async () => {
+    onFormatClick();
+
     if (language === "python") {
       const response = await api.post(`/snippets/${id}/execute`);
       setExecResult(JSON.stringify(response.data.result, null, 2));
@@ -114,16 +118,28 @@ const SnippetEditor: React.FC = () => {
         let logOutput = "";
         const originalConsoleLog = console.log;
         console.log = (...args: any[]) => {
-          logOutput += args.join(" ") + "\n";
+          args.forEach((arg: any) => {
+            if (typeof arg === "object") {
+              logOutput += JSON.stringify(arg) + "\n";
+            } else {
+              logOutput += arg + "\n";
+            }
+          });
+
+          // logOutput += args.join(" ") + "\n";
           originalConsoleLog(...args);
         };
 
-        const result = eval(code);
+        const { code: result } = await bundle(code);
+        eval(result);
         // Restore the original console.log
         console.log = originalConsoleLog;
 
         // If there was any console.log output, use it as the execution result;
         // otherwise, use the evaluated result.
+
+        console.log({ logOutput });
+
         if (logOutput.trim().length > 0) {
           setExecResult(logOutput);
         } else {
