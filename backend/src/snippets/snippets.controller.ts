@@ -19,6 +19,7 @@ import { ExecutionResult } from './schemas/execution-result.schema';
 import { AuthGuard } from '@nestjs/passport';
 import { CollaboratorDto } from './dto/collaborator.dto';
 import { AuthenticatedRequest } from 'src/auth/authenticated-request.interface';
+import { SetPublicDto } from './dto/set-public.dto';
 
 @ApiTags('snippets')
 @UseGuards(AuthGuard('jwt'))
@@ -71,6 +72,19 @@ export class SnippetsController {
       limitNum,
       collaboratorOnlyFlag,
     );
+  }
+
+  @Get('public')
+  @ApiOperation({ summary: 'List all public snippets' })
+  @ApiResponse({ status: 200, type: [Snippet] })
+  async listPublic(
+    @Query('title') title: string,
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ) {
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+    return this.snippetsService.findPublic(title, pageNum, limitNum);
   }
 
   @Get(':id')
@@ -157,5 +171,26 @@ export class SnippetsController {
       req.user.userId,
       collaboratorUsername,
     );
+  }
+
+  @Post(':id/fork')
+  @ApiOperation({ summary: 'Fork a public snippet into your account' })
+  @ApiResponse({ status: 201, type: Snippet })
+  async forkSnippet(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ): Promise<Snippet> {
+    return this.snippetsService.forkSnippet(id, req.user.userId);
+  }
+
+  @Patch(':id/change-visibility')
+  @ApiOperation({ summary: 'Set snippet visibility to public/private' })
+  @ApiResponse({ status: 200, type: Snippet })
+  async setPublic(
+    @Param('id') id: string,
+    @Body() dto: SetPublicDto,
+    @Request() req: AuthenticatedRequest,
+  ): Promise<Snippet> {
+    return this.snippetsService.setPublic(id, dto.isPublic, req.user.userId);
   }
 }

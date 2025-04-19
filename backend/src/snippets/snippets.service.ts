@@ -73,7 +73,7 @@ export class SnippetsService {
 
     const snippets = await this.snippetModel
       .find(query)
-      .populate('collaborators', 'username')
+      // .populate('collaborators', 'username')
       .skip(skip)
       .limit(limit)
       .exec();
@@ -291,5 +291,71 @@ export class SnippetsService {
     );
     await snippet.save();
     return this.findOne(snippetId, currentUserId);
+  }
+
+  /**
+   * List only public snippets (paginated, optional title search).
+   */
+  async findPublic(
+    title: string,
+    page: number,
+    limit: number,
+  ): Promise<{ snippets: Snippet[]; totalCount: number }> {
+    const query: SnippetFilter = { isPublic: true };
+    if (title) {
+      query.title = { $regex: title, $options: 'i' };
+    }
+    const skip = (page - 1) * limit;
+
+    const snippets = await this.snippetModel
+      .find(query)
+      .skip(skip)
+      .limit(limit)
+      .exec();
+
+    const totalCount = await this.snippetModel.countDocuments(query);
+    return { snippets, totalCount };
+  }
+
+  /**
+   * Toggle public/private on a snippet (owner only).
+   */
+  async setPublic(
+    id: string,
+    isPublic: boolean,
+    currentUserId: string,
+  ): Promise<Snippet> {
+    const snippet = await this.snippetModel.findById(id).exec();
+    if (!snippet) {
+      throw new NotFoundException(`Snippet with id ${id} not found`);
+    }
+    if (snippet.ownerId.toString() !== currentUserId) {
+      throw new ForbiddenException('Not authorized');
+    }
+    snippet.isPublic = isPublic;
+    await snippet.save();
+    return snippet;
+  }
+
+  /**
+   * Fork a public snippet into user's account.
+   */
+  async forkSnippet(snippetId: string, newOwnerId: string): Promise<Snippet> {
+    const original = await this.snippetModel.findById(snippetId).exec();
+    if (!original || !original.isPublic) {
+      throw new NotFoundException('Public snippet not found');
+    }
+
+    const forkData = {
+      title: `Forked: ${original.title}`,
+      content: original.content,
+      language: original.language,
+      ownerId: newOwnerId,
+      collaborators: [],
+      isPublic: false,
+    };
+
+    const forked = await this.snippetModel.create(forkData);
+    return forked;
   }
 }
