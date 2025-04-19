@@ -24,6 +24,8 @@ import {
   ListItemAvatar,
   ListItemText,
   Stack,
+  FormControlLabel,
+  Switch,
 } from "@mui/material";
 import {
   Code as CodeIcon,
@@ -31,6 +33,9 @@ import {
   Delete as DeleteIcon,
   PersonAdd as PersonAddIcon,
   Close as CloseIcon,
+  Public as PublicIcon,
+  Lock as LockIcon,
+  CallSplit as CallSplitIcon,
 } from "@mui/icons-material";
 import MonacoEditor, { OnMount } from "@monaco-editor/react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -272,6 +277,31 @@ const UnifiedEditor: React.FC = () => {
     dispatch(removeCollaborator(snippetId!, username));
   };
 
+  const handleFork = async () => {
+    if (!snippetId) return;
+    try {
+      const res = await api.post<{ _id: string }>(
+        `/snippets/${snippetId}/fork`,
+      );
+      navigate(`/collaborate/${res.data._id}`);
+    } catch (err) {
+      console.error("Fork failed", err);
+    }
+  };
+
+  const handleToggleVisibility = async () => {
+    if (!snippetId || !currentSnippet) return;
+    try {
+      await api.patch(`/snippets/${snippetId}/change-visibility`, {
+        isPublic: !currentSnippet.isPublic,
+      });
+      // refresh snippet metadata
+      dispatch(fetchSnippet(snippetId));
+    } catch (err) {
+      console.error("Visibility toggle failed", err);
+    }
+  };
+
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       {/* Header */}
@@ -406,6 +436,42 @@ const UnifiedEditor: React.FC = () => {
         {/* Right Pane: Presence & Collaborators */}
         <Grid size={{ xs: 12, md: 3 }}>
           <Paper elevation={3} sx={{ p: 2, borderRadius: 2 }}>
+            <Stack direction="row" spacing={2} alignItems="center" mb={2}>
+              {currentSnippet?.isPublic && (
+                <Button
+                  variant="outlined"
+                  startIcon={<CallSplitIcon />}
+                  onClick={handleFork}
+                  sx={{ textTransform: "none" }}
+                >
+                  Fork
+                </Button>
+              )}
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={!!currentSnippet?.isPublic}
+                    onChange={handleToggleVisibility}
+                    color="primary"
+                  />
+                }
+                label={
+                  currentSnippet?.isPublic ? (
+                    <Box sx={{ display: "flex", alignItems: "center" }}>
+                      <PublicIcon fontSize="small" sx={{ mr: 0.5 }} />
+                      Public
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: "flex", alignItems: "center" }}>
+                      <LockIcon fontSize="small" sx={{ mr: 0.5 }} />
+                      Private
+                    </Box>
+                  )
+                }
+                sx={{ ml: currentSnippet?.isPublic ? 0 : 1 }}
+              />
+            </Stack>
+
             <Typography variant="h6" mb={1}>
               Collaborators Online
             </Typography>

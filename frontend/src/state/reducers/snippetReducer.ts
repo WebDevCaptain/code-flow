@@ -9,6 +9,7 @@ export interface Snippet {
   content: string;
   language: ProgrammingLanguage;
   ownerId: string;
+  isPublic: boolean;
   collaborators: {
     username: string;
     _id: string;
