@@ -5,7 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Snippet, SnippetDocument } from './schemas/snippet.schema';
+import {
+  Snippet,
+  SnippetDocument,
+  SnippetFilter,
+} from './schemas/snippet.schema';
 import {
   ExecutionResult,
   ExecutionResultDocument,
@@ -50,15 +54,11 @@ export class SnippetsService {
     snippets: Snippet[];
     totalCount: number;
   }> {
-    let query: {
-      ownerId?: string;
-      collaborators?: string;
-      title?: { $regex: string; $options: string };
-    };
+    let query: SnippetFilter = {};
 
     if (collaboratorOnly) {
-      // Only list snippets where the user is added as a collaborator (and not necessarily the owner).
-      query = { collaborators: ownerId };
+      // Only list snippets where the user is added as a collaborator (and not the owner).
+      query = { collaborators: ownerId, ownerId: { $ne: ownerId } };
     } else {
       // Default: list snippets where the user is the owner
       query = {
