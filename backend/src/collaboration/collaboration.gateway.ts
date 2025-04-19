@@ -64,7 +64,8 @@ export class CollaborationGateway
       !snippet.collaborators.some(
         (collab) => collab._id.toString() === userId,
       ) &&
-      snippet.ownerId.toString() !== userId
+      snippet.ownerId.toString() !== userId &&
+      !snippet.isPublic
     ) {
       client.emit('error', {
         message: 'Not authorized to join session for this snippet',

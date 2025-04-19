@@ -6,8 +6,12 @@ import {
   Typography,
   IconButton,
   Tooltip,
+  Divider,
+  Box,
+  Button,
 } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
+import CodeIcon from "@mui/icons-material/Code";
 import { useDispatch } from "react-redux";
 import { logout } from "../state/action-creators";
 import { useNavigate, Link } from "react-router-dom";
@@ -21,6 +25,19 @@ const Header: React.FC = () => {
     navigate("/login");
   };
 
+  const navItems = ["Public Snippets", "My Snippets"];
+
+  const handleNavigation = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const item = event.currentTarget.textContent;
+    if (item === "My Snippets") {
+      navigate("/");
+    } else if (item === "Public Snippets") {
+      navigate("/public-snippets");
+    } else {
+      navigate("/");
+    }
+  };
+
   return (
     <AppBar position="sticky">
       <Toolbar>
@@ -28,10 +45,33 @@ const Header: React.FC = () => {
           variant="h6"
           component={Link}
           to="/"
-          style={{ textDecoration: "none", color: "inherit", flexGrow: 1 }}
+          style={{
+            textDecoration: "none",
+            color: "inherit",
+            flexGrow: 1,
+            display: "flex",
+            alignItems: "center",
+          }}
         >
-          CodeFlow
+          <IconButton edge="start" color="inherit" aria-label="Codeflow">
+            <CodeIcon />
+          </IconButton>
+          Codeflow
         </Typography>
+
+        <Divider />
+
+        <Box sx={{ display: { xs: "none", sm: "block" } }}>
+          {navItems.map((item) => (
+            <Button
+              key={item}
+              onClick={handleNavigation}
+              sx={{ color: "#fff", mr: 2, backgroundColor: "transparent" }}
+            >
+              {item}
+            </Button>
+          ))}
+        </Box>
 
         <Tooltip title="Logout">
           <IconButton

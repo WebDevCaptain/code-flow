@@ -14,6 +14,7 @@ import { Snippet } from "../state/reducers/snippetReducer";
 
 interface SnippetCardProps {
   snippet: Snippet;
+  sx?: React.CSSProperties;
 }
 
 const languageImages = {
@@ -23,7 +24,7 @@ const languageImages = {
     "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
 };
 
-const SnippetCard: React.FC<SnippetCardProps> = ({ snippet }) => {
+const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, sx }) => {
   const navigate = useNavigate();
   const languageKey = snippet.language.toLowerCase();
   const languageImageUrl = languageImages[languageKey];
@@ -42,6 +43,7 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet }) => {
         maxWidth: 345,
         m: 2,
         position: "relative",
+        ...sx,
       }}
       variant="outlined"
       onClick={() => navigate(`/collaborate/${snippet._id}`)}

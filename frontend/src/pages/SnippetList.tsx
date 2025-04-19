@@ -9,11 +9,15 @@ import {
   FormControlLabel,
   Switch,
   CircularProgress,
+  InputAdornment,
 } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { fetchSnippets } from "../state/action-creators";
+import SearchIcon from "@mui/icons-material/Search";
+
 import SnippetCard from "../components/SnippetCard";
+
+import { fetchSnippets } from "../state/action-creators";
 import { AppDispatch } from "../state/dispatch";
 import { useTypedSelector } from "../hooks/use-typed-selector";
 
@@ -127,6 +131,15 @@ const SnippetList: React.FC = () => {
             label="Search by title"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon color="action" />
+                  </InputAdornment>
+                ),
+              },
+            }}
             fullWidth
           />
           <FormControlLabel
