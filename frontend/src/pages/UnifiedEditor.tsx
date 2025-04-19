@@ -198,6 +198,8 @@ const UnifiedEditor: React.FC = () => {
   }, [title, language, dispatch, snippetId]);
 
   const onFormatClick = async () => {
+    if (language !== "javascript") return; // Prettier doesn't support formatting Python code
+
     const unformatted = editorRef.current.getValue();
 
     let formatted;
@@ -347,11 +349,14 @@ const UnifiedEditor: React.FC = () => {
                 transition: "opacity 0.3s ease-in-out",
               }}
             >
-              <Tooltip title="Format Code">
-                <IconButton onClick={onFormatClick} color="primary">
-                  <CodeIcon />
-                </IconButton>
-              </Tooltip>
+              {language !== "python" && (
+                <Tooltip title="Format Code">
+                  <IconButton onClick={onFormatClick} color="primary">
+                    <CodeIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+
               <Tooltip title="Execute">
                 <IconButton onClick={handleExecute} color="secondary">
                   <PlayArrowIcon />

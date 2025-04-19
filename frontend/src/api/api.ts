@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -15,9 +15,9 @@ api.interceptors.request.use((config) => {
 // Handle 401 responses globally
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const { response } = error;
-    if (response && response.status === 401) {
+  (error: AxiosError) => {
+    const { response, config } = error;
+    if (response && response.status === 401 && !config.url.includes("login")) {
       alert("Session expired. Please log in again.");
       // Clear auth data
       localStorage.removeItem("access_token");
