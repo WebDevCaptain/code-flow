@@ -346,12 +346,17 @@ export class SnippetsService {
       throw new NotFoundException('Public snippet not found');
     }
 
+    const user = await this.usersService.findById(newOwnerId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
     const forkData = {
       title: `Forked: ${original.title}`,
       content: original.content,
       language: original.language,
       ownerId: newOwnerId,
-      collaborators: [],
+      collaborators: [user],
       isPublic: false,
     };
 
