@@ -12,7 +12,7 @@ import { AuthController } from './auth.controller';
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '3600s' },
+      signOptions: { expiresIn: process.env.JWT_TOKEN_EXPIRATION },
     }),
   ],
   providers: [AuthService, JwtStrategy],

@@ -20,7 +20,7 @@ import { SnippetsModule } from '../snippets/snippets.module';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '3600s' },
+      signOptions: { expiresIn: process.env.JWT_TOKEN_EXPIRATION },
     }),
     UsersModule,
     SnippetsModule,
