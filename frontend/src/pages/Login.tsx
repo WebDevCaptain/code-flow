@@ -72,7 +72,13 @@ const Login: React.FC = () => {
             Login
           </Button>
         </form>
-        <Typography variant="body1" marginTop={4}>
+        <Typography
+          variant="body1"
+          marginTop={4}
+          sx={{
+            textAlign: "center",
+          }}
+        >
           Don't have an account? <Link to="/signup">Sign Up</Link>
         </Typography>
       </Container>
