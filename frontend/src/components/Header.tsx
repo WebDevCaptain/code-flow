@@ -39,7 +39,15 @@ const Header: React.FC = () => {
   };
 
   return (
-    <AppBar position="sticky">
+    <AppBar
+      position="sticky"
+      sx={{
+        background:
+          "linear-gradient(135deg,rgb(23, 47, 154) 0%,rgb(109, 9, 209) 100%)",
+        color: "white",
+        fontWeight: 600,
+      }}
+    >
       <Toolbar>
         <Typography
           variant="h6"

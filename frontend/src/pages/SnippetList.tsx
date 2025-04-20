@@ -6,14 +6,13 @@ import {
   Button,
   Box,
   TextField,
-  FormControlLabel,
-  Switch,
+  Chip,
   CircularProgress,
-  InputAdornment,
 } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
 
 import SnippetCard from "../components/SnippetCard";
 
@@ -28,8 +27,10 @@ const SnippetList: React.FC = () => {
 
   // Local state for search & pagination
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
   const [collaboratorOnly, setCollaboratorOnly] = useState(false);
   const [page, setPage] = useState(1);
+
   const limit = 12;
 
   // isFetchingRef: prevents duplicate requests.
@@ -47,7 +48,7 @@ const SnippetList: React.FC = () => {
     isFetchingRef.current = true;
     await dispatch(
       fetchSnippets(
-        searchTerm,
+        debouncedSearch,
         collaboratorOnly,
         page,
         limit,
@@ -56,15 +57,20 @@ const SnippetList: React.FC = () => {
     );
     setPage((prevPage) => prevPage + 1);
     isFetchingRef.current = false;
-  }, [dispatch, searchTerm, collaboratorOnly, page, limit]);
+  }, [dispatch, debouncedSearch, collaboratorOnly, page, limit]);
 
   // Reset and fetch snippets when searchTerm or collaboratorOnly changes
   useEffect(() => {
     setPage(1);
     // Reset the snippet list (reset=true)
 
-    dispatch(fetchSnippets(searchTerm, collaboratorOnly, 1, limit, true));
-  }, [dispatch, searchTerm, collaboratorOnly, limit]);
+    dispatch(fetchSnippets(debouncedSearch, collaboratorOnly, 1, limit, true));
+  }, [dispatch, debouncedSearch, collaboratorOnly, limit]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
 
   // IntersectionObserver for infinite scrolling:
   useEffect(() => {
@@ -103,55 +109,100 @@ const SnippetList: React.FC = () => {
   }, [loadMore, snippets.length, totalCount]);
 
   return (
-    <Container maxWidth="lg">
-      <Box display="flex" flexDirection="column" gap={2} marginTop="1rem">
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h4" gutterBottom>
+    <Container maxWidth="lg" sx={{ position: "relative" }}>
+      <Box display="flex" flexDirection="column" gap={2} marginTop="0.5rem">
+        <Box
+          sx={{
+            mb: 4,
+            py: 3,
+            textAlign: "center",
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            color: "white",
+            borderRadius: 2,
+            position: "relative",
+          }}
+        >
+          <Typography variant="h4" fontWeight="bold">
             My Snippets
           </Typography>
+          <Typography variant="subtitle1" sx={{ opacity: 0.9 }}>
+            Create, search and manage your code snippets in one place
+          </Typography>
+
           <Button
             variant="contained"
-            color="primary"
-            size="small"
-            sx={{ padding: "0.5rem 1rem" }}
-            onClick={() => navigate("/editor")}
+            color="info"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              navigate("/editor");
+            }}
+            sx={{
+              position: "absolute",
+              bottom: -48,
+              zIndex: 100,
+              fontWeight: 600,
+              right: 0,
+              textTransform: "none",
+              borderRadius: 2,
+              boxShadow: 4,
+              "&:hover": { transform: "scale(1.05)" },
+            }}
           >
             Create New Snippet
           </Button>
         </Box>
+
         <Box
-          display="flex"
-          flexDirection={{ xs: "column", sm: "row" }}
-          gap={2}
-          alignItems="center"
+          sx={{
+            position: "sticky",
+            top: 80,
+            zIndex: 10,
+            backdropFilter: "blur(6px)",
+            backgroundColor: (theme) => theme.palette.background.default + "cc",
+            py: 2,
+            mb: 3,
+            borderRadius: 1,
+          }}
         >
-          <TextField
-            variant="outlined"
-            size="small"
-            label="Search by title"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon color="action" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            fullWidth
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={collaboratorOnly}
-                onChange={(e) => setCollaboratorOnly(e.target.checked)}
-                color="primary"
+          <Grid container spacing={2} alignItems="center">
+            <Grid size={{ xs: 4, sm: 7, md: 9 }}>
+              <TextField
+                fullWidth
+                placeholder="Search snippets by title…"
+                size="small"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <SearchIcon sx={{ mr: 1 }} color="action" />
+                    ),
+                  },
+                }}
               />
-            }
-            label="Collaborator Only"
-          />
+            </Grid>
+            <Grid
+              size={{ xs: 8, sm: 5, md: 3 }}
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+            >
+              <Chip
+                label="Private Snippets"
+                clickable
+                color={collaboratorOnly ? "default" : "primary"}
+                onClick={() => setCollaboratorOnly(false)}
+              />
+              <Chip
+                label="Collaborations"
+                clickable
+                color={collaboratorOnly ? "primary" : "default"}
+                onClick={() => setCollaboratorOnly(true)}
+                sx={{ ml: 1 }}
+              />
+            </Grid>
+          </Grid>
         </Box>
       </Box>
 
@@ -163,14 +214,14 @@ const SnippetList: React.FC = () => {
         ))}
       </Grid>
 
-      {/* Sentinel element for infinite scrolling */}
-      <div ref={observerRef} style={{ height: 20, marginTop: "1rem" }} />
-
       {isFetchingRef.current && (
         <Box display="flex" justifyContent="center" margin="1rem">
           <CircularProgress />
         </Box>
       )}
+
+      {/* Sentinel element for infinite scrolling */}
+      <div ref={observerRef} style={{ height: 20, marginTop: "1rem" }} />
     </Container>
   );
 };

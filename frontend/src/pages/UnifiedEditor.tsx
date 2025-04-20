@@ -120,7 +120,7 @@ const UnifiedEditor: React.FC = () => {
 
     s.on("activeUsers", (data) => setActiveUsers(data.activeUsers));
 
-    s.on("sessionState", (data) => {
+    s.once("sessionState", (data) => {
       setActiveUsers(data.activeUsers);
       const update = Uint8Array.from(atob(data.update), (c) => c.charCodeAt(0));
       Y.applyUpdate(ydoc, update);
@@ -235,7 +235,7 @@ const UnifiedEditor: React.FC = () => {
     // then run
     if (language === "python") {
       const res = await api.post(`/snippets/${snippetId}/execute`);
-      setExecResult(JSON.stringify(res.data.result, null, 2));
+      setExecResult(res.data.result);
     } else {
       let log = "";
       const orig = console.log;
@@ -410,9 +410,11 @@ const UnifiedEditor: React.FC = () => {
             open={openExec}
             onClose={() => setOpenExec(false)}
             fullWidth
-            maxWidth="sm"
+            maxWidth="md"
           >
-            <DialogTitle>Execution Result</DialogTitle>
+            <DialogTitle sx={{ textAlign: "center", color: "primary.main" }}>
+              Execution Result - {currentSnippet?.title}
+            </DialogTitle>
             <DialogContent>
               <Box
                 component="pre"
@@ -421,7 +423,7 @@ const UnifiedEditor: React.FC = () => {
                   fontFamily: "monospace",
                   bgcolor: "#f5f5f5",
                   p: 2,
-                  borderRadius: 1,
+                  borderRadius: 2,
                 }}
               >
                 {execResult}
