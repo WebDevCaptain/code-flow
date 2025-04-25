@@ -12,12 +12,14 @@ import { useTypedSelector } from "./hooks/use-typed-selector";
 
 import Header from "./components/Header";
 
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import SnippetList from "./pages/SnippetList";
-import SnippetEditor from "./pages/SnippetEditor";
-import UnifiedEditor from "./pages/UnifiedEditor";
-import PublicSnippetsPage from "./pages/PublicSnippetsPage";
+const Login = React.lazy(() => import("./pages/Login"));
+const Signup = React.lazy(() => import("./pages/Signup"));
+const SnippetList = React.lazy(() => import("./pages/SnippetList"));
+const SnippetEditor = React.lazy(() => import("./pages/SnippetEditor"));
+const UnifiedEditor = React.lazy(() => import("./pages/UnifiedEditor"));
+const PublicSnippetsPage = React.lazy(
+  () => import("./pages/PublicSnippetsPage"),
+);
 
 const App: React.FC = () => {
   const isAuthenticated = useTypedSelector(
