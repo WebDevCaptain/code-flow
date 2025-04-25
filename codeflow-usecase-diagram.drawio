@@ -1,0 +1,223 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36" version="26.2.14">
+  <diagram name="Page-1" id="s6RWl5-NcBwKCqWy0mkE">
+    <mxGraphModel dx="1497" dy="615" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-1" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;User&lt;/font&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="-74" y="306" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-2" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="78" width="430" height="645" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-3" value="&lt;span id=&quot;docs-internal-guid-1b21206c-7fff-2480-0b9d-09269cd97a94&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;User Registration&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="97" y="147" width="125" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-4" value="&lt;span id=&quot;docs-internal-guid-1b21206c-7fff-2480-0b9d-09269cd97a94&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;Login&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="103.5" y="211" width="112" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-5" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Create Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="95" y="415" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-6" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Read Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="104" y="521" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-7" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Update Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="104" y="566" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-8" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Delete Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="104" y="613" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-9" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Is Snippet Owner or a Collaborator ?&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="368.5" y="460" width="137.5" height="41" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-10" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Is Snippet Owner ?&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="365" y="539" width="139" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-11" value="" style="endArrow=open;html=1;rounded=0;exitX=0.825;exitY=0.156;exitDx=0;exitDy=0;exitPerimeter=0;dashed=1;endFill=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-6" target="DMiTpcxw-hN8CQpLugyX-9">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="238" y="497" as="sourcePoint" />
+            <mxPoint x="288" y="447" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-16" value="&amp;lt;&amp;lt; include &amp;gt;&amp;gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-11">
+          <mxGeometry x="-0.0686" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-13" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-7" target="DMiTpcxw-hN8CQpLugyX-9">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="235" y="523" as="sourcePoint" />
+            <mxPoint x="335" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-17" value="&amp;lt;&amp;lt; include &amp;gt;&amp;gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-13">
+          <mxGeometry x="0.0233" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-15" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-8" target="DMiTpcxw-hN8CQpLugyX-10">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="236" y="599" as="sourcePoint" />
+            <mxPoint x="317" y="596" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-18" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;&amp;lt;&amp;lt; include &amp;gt;&amp;gt;&lt;/font&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-15">
+          <mxGeometry x="-0.1791" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-19" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-3">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="10" y="326" as="sourcePoint" />
+            <mxPoint x="60" y="276" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-20" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-4">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-77" y="333" as="sourcePoint" />
+            <mxPoint x="175" y="267" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-21" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-5">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="344" as="sourcePoint" />
+            <mxPoint x="171" y="315" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-22" value="" style="endArrow=classic;html=1;rounded=0;entryX=0.007;entryY=0.348;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-6">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="348" as="sourcePoint" />
+            <mxPoint x="124" y="368" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-23" value="" style="endArrow=classic;html=1;rounded=0;entryX=0.027;entryY=0.458;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-7">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="351" as="sourcePoint" />
+            <mxPoint x="144" y="413" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-24" value="" style="endArrow=classic;html=1;rounded=0;entryX=0.035;entryY=0.398;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-8">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="357" as="sourcePoint" />
+            <mxPoint x="121" y="471" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-25" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Fork Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="104" y="669" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-26" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Is Snippet Public ?&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="365" y="618" width="139" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-27" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-25" target="DMiTpcxw-hN8CQpLugyX-26">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220.5" y="644" as="sourcePoint" />
+            <mxPoint x="327.5" y="626" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-28" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;&amp;lt;&amp;lt; include &amp;gt;&amp;gt;&lt;/font&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-27">
+          <mxGeometry x="-0.1791" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-29" value="&lt;span id=&quot;docs-internal-guid-feed1e3b-7fff-6845-82b0-c8fab98880c2&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Real‑Time Collaborative Editing&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="198.5" y="260" width="198" height="41" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-30" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-29">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="344" as="sourcePoint" />
+            <mxPoint x="132" y="318" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-31" value="&lt;span id=&quot;docs-internal-guid-b9e7f016-7fff-1a73-515c-5ace39f6fad4&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Presence Indicators&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="247.5" y="147" width="100" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-32" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-29" target="DMiTpcxw-hN8CQpLugyX-31">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="297.5" y="255" as="sourcePoint" />
+            <mxPoint x="357" y="202" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-33" value="&amp;lt;&amp;lt; extends &amp;gt;&amp;gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-32">
+          <mxGeometry x="0.0233" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-34" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Execute Snippet&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="104" y="479" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-36" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-34" target="DMiTpcxw-hN8CQpLugyX-9">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="189" y="498" as="sourcePoint" />
+            <mxPoint x="324" y="455" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-37" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;&amp;lt;&amp;lt; include &amp;gt;&amp;gt;&lt;/font&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-36">
+          <mxGeometry x="-0.1791" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-38" value="&lt;span id=&quot;docs-internal-guid-95c6ffea-7fff-3cb1-4fc8-fe90e6687688&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;View Execution Result&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="259" y="393" width="132" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-39" value="" style="endArrow=classic;html=1;rounded=0;entryX=0.03;entryY=0.529;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-34">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="353" as="sourcePoint" />
+            <mxPoint x="148" y="439" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-40" value="" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-38">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="353" as="sourcePoint" />
+            <mxPoint x="148" y="439" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-41" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;entryX=0.919;entryY=0.263;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-38" target="DMiTpcxw-hN8CQpLugyX-34">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="422" y="416" as="sourcePoint" />
+            <mxPoint x="425" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-42" value="&amp;lt;&amp;lt; extends &amp;gt;&amp;gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-41">
+          <mxGeometry x="0.0233" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-43" value="&lt;span id=&quot;docs-internal-guid-323cdbd6-7fff-2f61-0667-e0d582b559fd&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; background-color: transparent; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-alternates: normal; font-variant-position: normal; font-variant-emoji: normal; vertical-align: baseline; white-space-collapse: preserve;&quot;&gt;&lt;font&gt;Manage Collaboration Sessions&lt;/font&gt;&lt;/span&gt;&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="230" y="327" width="157" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-44" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;entryX=0.658;entryY=0.04;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.973;exitY=0.611;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-43" target="DMiTpcxw-hN8CQpLugyX-9">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="351" y="309" as="sourcePoint" />
+            <mxPoint x="487" y="301" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-45" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;&amp;lt;&amp;lt; include &amp;gt;&amp;gt;&lt;/font&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-44">
+          <mxGeometry x="-0.1791" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-46" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-1" target="DMiTpcxw-hN8CQpLugyX-43">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-34" y="349" as="sourcePoint" />
+            <mxPoint x="269" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-47" value="" style="endArrow=open;html=1;rounded=0;dashed=1;endFill=0;entryX=0.834;entryY=0.13;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.962;exitY=0.656;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="DMiTpcxw-hN8CQpLugyX-29" target="DMiTpcxw-hN8CQpLugyX-9">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="393" y="359" as="sourcePoint" />
+            <mxPoint x="469" y="472" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-48" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;&amp;lt;&amp;lt; include &amp;gt;&amp;gt;&lt;/font&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="DMiTpcxw-hN8CQpLugyX-47">
+          <mxGeometry x="-0.1791" y="2" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DMiTpcxw-hN8CQpLugyX-49" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;Real Time Collaborative Text Editor&lt;/font&gt;&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="160.5" y="84" width="269" height="15" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
