@@ -3,3 +3,11 @@ secrets.env
 **/node_modules/
 **/dist/
 **/logs/
+
+
+
+backend-module.txt
+codeflow-implementation.txt
+compiler.py
+frontend-module.txt
+test.txt
